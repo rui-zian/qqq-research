@@ -28,16 +28,27 @@ jobs:
         with:
           ref: main
       - name: Refresh public data and retain dated reports
+        id: refresh
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh)
         run: |
           python3 refresh.py --refresh
-          if [ -n "$(git status --porcelain -- reports.json)" ]; then
+          if [ -n "$(git status --porcelain -- reports.json research-data.json)" ]; then
+            if ! git diff --quiet -- reports.json; then echo "report_changed=true" >> "$GITHUB_OUTPUT"; fi
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add reports.json
+            git add reports.json research-data.json
             git commit -m "Archive QQQ market report"
             git push origin HEAD:main
           fi
+      - name: Send optional QQQ email alerts
+        if: steps.refresh.outputs.report_changed == 'true'
+        continue-on-error: true
+        env:
+          QQQ_ALERT_RULES: ${{ secrets.QQQ_ALERT_RULES }}
+          QQQ_EMAIL_SMTP_USER: ${{ secrets.QQQ_EMAIL_SMTP_USER }}
+          QQQ_EMAIL_SMTP_PASSWORD: ${{ secrets.QQQ_EMAIL_SMTP_PASSWORD }}
+          QQQ_EMAIL_TO: ${{ secrets.QQQ_EMAIL_TO }}
+        run: python3 email_alerts.py
       - name: Build site
         run: python3 refresh.py --build site
       - uses: actions/configure-pages@v5
