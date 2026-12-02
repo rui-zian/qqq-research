@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08121e">
+  <meta name="description" content="用原生 QQQ 历史月度回报回测定投、做未来收益情景动画，并根据目标倒推本金或月定投。">
+  <title>QQQ 回测与定投模拟</title>
+  <style>
+:root{
+  color-scheme:dark;
+  --bg:#08121e;--raise:#0c1a29;--card:#0e1e2f;--card-top:#112338;--line:#21374c;
+  --fg:#eff6fb;--mute:#a0b4c9;--green:#62e5ba;--blue:#9cbeff;--coral:#ffaaa3;--gold:#f3cb82;
+  --bold:650;--radius:18px;--max:1336px;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:90px}
+body{margin:0;background:radial-gradient(ellipse at 65% -25%,#142c45 0%,transparent 55%),var(--bg);color:var(--fg);font-size:1rem;line-height:1.65}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+p{margin:.65rem 0 0}
+h1,h2,h3{line-height:1.25;margin:0}
+h3{font-size:1.1rem}
+strong{font-weight:var(--bold);font-variant-numeric:tabular-nums}
+.skip{position:fixed;z-index:20;transform:translateY(-120%);padding:9px 15px;background:var(--green);color:#082121;top:0;left:10px}
+.skip:focus{transform:none}
+.shell{width:min(var(--max),calc(100% - 68px));margin-inline:auto}
+.topbar{position:sticky;z-index:5;top:0;background:#081421eb;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-inner{min-height:67px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{display:flex;gap:11px;align-items:center;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#0c3f3b;color:var(--green);font-size:1.15rem;font-weight:800}
+.top-actions{display:flex;align-items:center;gap:18px}
+.publication{font-size:.86rem;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:7px 16px;border:1px solid #3b5268;border-radius:11px;font-size:.92rem;font-weight:700;white-space:nowrap}
+.button:hover{background:#1a3247}
+.button.primary{background:var(--green);border-color:var(--green);color:#0b2b25}
+.button.primary:hover{background:#94f4d4}
+.workspace{display:grid;grid-template-columns:190px minmax(0,1fr);gap:34px;align-items:start}
+.sidebar{position:sticky;top:104px;margin-top:56px;border-right:1px solid var(--line);padding:0 15px 0 0}
+.nav{display:grid;gap:3px}
+.nav a{display:block;padding:9px 8px 9px 13px;line-height:1.5;border-left:2px solid transparent;color:var(--mute);font-size:.9rem}
+.nav a:hover,.nav a[aria-current]{background:#12263a;color:var(--fg);border-left-color:var(--green);border-radius:0 7px 7px 0}
+.sidebar-footer{margin-top:21px;padding:15px 12px 0;border-top:1px solid var(--line);font-size:.79rem;color:var(--mute);line-height:1.6}
+main{min-width:0;padding:50px 0 0}
+.overline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--mute);font-size:.85rem;line-height:1.45}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #62e5ba77}
+.divider{height:13px;width:1px;background:#3a5067}
+h1{font-size:clamp(2.25rem,4.5vw,4rem);font-weight:750;letter-spacing:-.055em;margin-top:9px}
+.dek{margin:7px 0 23px;color:#c6d6e7;font-size:clamp(1rem,2vw,1.26rem)}
+.hero-grid,.two-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
+.hero-grid{grid-template-columns:minmax(0,1.58fr) minmax(0,1fr)}
+.panel{min-width:0;background:linear-gradient(146deg,var(--card-top),var(--card) 65%);border:1px solid var(--line);border-radius:var(--radius)}
+.market{padding:20px 21px 0;overflow:hidden}
+.market-header{display:flex;justify-content:space-between;align-items:flex-end;gap:9px}
+.eyebrow{font-size:.77rem;font-weight:700;letter-spacing:.09em;color:#b1c3d5}
+.quote{display:flex;align-items:center;gap:12px;margin-top:3px;line-height:1.2;font-variant-numeric:tabular-nums}
+.quote strong{font-size:clamp(2.1rem,4.3vw,3.55rem);font-weight:750;letter-spacing:-.055em}
+.trend{display:inline-flex;align-items:center;border-radius:8px;background:#113d39;padding:5px 8px;font-size:.92rem;font-weight:700}
+.up{color:var(--green)}.down{color:var(--coral)}.muted{color:var(--mute)}
+.market-note{font-size:.78rem;color:var(--mute);line-height:1.35;text-align:right;white-space:nowrap;padding-bottom:5px}
+.chart{height:183px;position:relative;margin-top:16px}
+.chart canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.tooltip{position:absolute;z-index:1;top:3px;padding:5px 8px;background:#08201f;border:1px solid #397d73;color:var(--fg);border-radius:7px;font-size:.78rem;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px;color:var(--mute);font-size:.76rem}
+.range,.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.range button,.filters button{cursor:pointer;background:#0b1a29;border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-height:34px;color:#c4d2e0;font-size:.88rem}
+.range button[aria-pressed=true],.filters button[aria-pressed=true]{border-color:#3b807b;background:#153b3a;color:var(--green);font-weight:700}
+.range button:hover,.filters button:hover{border-color:var(--green)}
+.market-metrics{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;border-top:1px solid var(--line);margin:15px -21px 0;padding:12px 21px 15px}
+.market-metrics span,.market-metrics strong,.stock-head span,.stock-head strong{display:block}
+.market-metrics span{color:var(--mute);font-size:.82rem;line-height:1.35}
+.market-metrics strong{font-size:1.04rem;padding-top:1px}
+.briefing{padding:22px 19px}
+.briefing h2{font-size:1.14rem}
+.valuation-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0 13px}
+.valuation-mini div{padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:#0b1929}
+.valuation-mini span,.valuation-mini small{display:block;color:var(--mute);font-size:.75rem;line-height:1.4}
+.valuation-mini strong{display:block;font-size:clamp(1rem,1.75vw,1.32rem);white-space:nowrap;margin:.13rem 0;line-height:1.45}
+.valuation-mini small{color:var(--green)}
+.brief-items{margin:0}
+.brief-items div{display:grid;grid-template-columns:35px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.brief-items div:last-child{border:0;padding-bottom:0}
+dt{font-weight:700}
+dd{margin:0}
+.brief-items dt{color:var(--green);font-size:.88rem}
+.brief-items dd{color:#d6e3ef;font-size:.91rem;line-height:1.56}
+.watch-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px;margin:13px 0 0;background:#0c1a29;border:1px solid var(--line);border-radius:13px}
+.watch-strip div{min-width:0;padding:2px 8px 2px 12px;border-left:1px solid var(--line);line-height:1.38}
+.watch-strip div:first-child{border:0;padding-left:2px}
+.watch-strip span,.watch-strip small{display:block;color:var(--mute);font-size:.8rem}
+.watch-strip strong{display:block;font-size:1.28rem;margin:2px 0;color:var(--fg)}
+.chapter{padding-top:47px}
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.section-heading h2{font-size:clamp(1.45rem,2.6vw,2.04rem);letter-spacing:-.03em}
+.section-heading>span{color:var(--mute);font-size:.84rem}
+.block{padding:21px}
+.block p{color:#cbd9e7}
+.block p.muted{color:var(--mute)}
+.facts{margin:10px 0 14px}
+.facts div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--mute);font-weight:500;font-size:.91rem}
+.facts dd{text-align:right;font-weight:700}
+.hold-overview{display:flex;gap:12px;color:var(--mute);font-size:.87rem;margin:8px 0}
+.hold-overview strong{color:var(--green)}
+.holding{display:grid;grid-template-columns:65px minmax(72px,1fr) minmax(52px,1.5fr) 56px;gap:7px;align-items:center;padding:4px 0;border-top:1px solid #23354a;font-size:.82rem}
+.holding span:nth-child(2){color:var(--mute)}
+.holding strong:last-child{text-align:right}
+meter{appearance:none;width:100%;height:7px;border:0;border-radius:6px;background:#24384a;vertical-align:middle}
+meter::-webkit-meter-bar{background:#24384a;border:0;border-radius:6px}
+meter::-webkit-meter-optimum-value{background:var(--green);border-radius:6px}
+meter::-moz-meter-bar{background:var(--green)}
+.source-links{display:flex;flex-wrap:wrap;gap:5px 10px;line-height:1.45;margin-top:13px}
+.source-links a{color:var(--blue);font-size:.78rem;text-decoration:underline;text-underline-offset:3px}
+.dated-list{padding:0;margin:8px 0 0;list-style:none}
+.dated-list li{display:grid;grid-template-columns:108px minmax(0,1fr);gap:9px;border-top:1px solid var(--line);padding:9px 0 5px}
+.dated-list li:first-child{border-top:0}
+.dated-list :is(time,li>span){color:var(--green);font-weight:700;font-variant-numeric:tabular-nums;font-size:.89rem}
+.filters{margin-bottom:12px}
+#indicator-count{margin-left:auto;color:var(--mute);font-size:.83rem}
+.indicator-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.indicator{background:var(--raise);border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+.indicator[hidden]{display:none}
+.indicator summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;cursor:pointer;list-style:none}
+.indicator summary::-webkit-details-marker,.source-index summary::-webkit-details-marker{display:none}
+.indicator .metric-name{font-size:.95rem;font-weight:700}
+.indicator .metric-value{grid-column:1/-1;color:#e2edf7;font-size:.93rem;overflow-wrap:anywhere}
+.badge{align-self:start;border:1px solid currentColor;border-radius:5px;padding:1px 5px;font-size:.73rem;line-height:1.45;white-space:nowrap}
+.positive{color:var(--green)}.negative{color:var(--coral)}.neutral{color:var(--blue)}.unknown{color:var(--gold)}
+.indicator .details-body{border-top:1px solid var(--line);margin-top:10px;padding-top:7px;color:#c5d5e5;font-size:.92rem}
+.indicator .details-body p{margin:.25rem 0}
+.disclosure{color:var(--mute);font-size:.76rem}
+.indicator[open] .when-open,.indicator:not([open]) .when-closed{display:inline}
+.indicator[open] .when-closed,.indicator:not([open]) .when-open{display:none}
+.signals{margin-top:13px}
+.signals dl{margin:8px 0 0;display:grid;gap:8px}
+.signals dl div{display:grid;grid-template-columns:132px 1fr;gap:9px}
+.signals dt{color:var(--green);font-size:.9rem}
+.signals dd{font-size:.94rem;color:#cbd9e7}
+.stock-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stock-head>div{background:#0b1929;border:1px solid var(--line);padding:10px 12px;border-radius:10px}
+.stock-head span{font-size:.85rem;color:var(--mute)}
+.stock-head strong{font-size:1.5rem}
+.stock-head .rating{color:var(--green);font-size:1.14rem;margin-top:5px}
+.percentiles{display:grid;gap:0;margin:15px 0}
+.percentile{display:grid;align-items:center;grid-template-columns:50px minmax(0,1fr) minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:8px 0}
+.percentile:first-child{border-top:0}
+.percentile>span{font-size:.87rem;color:var(--mute)}
+.percentile div{display:grid;gap:4px;grid-template-columns:minmax(0,70px) 1fr;align-items:center;font-size:.84rem}
+.percentile b{font-variant-numeric:tabular-nums;font-weight:650}
+.percentile small{color:var(--mute);line-height:1.25;font-size:.75rem}
+.percentile meter{grid-column:1/-1}
+.percentile .pb meter::-webkit-meter-optimum-value{background:var(--blue)}
+.percentile .pb meter::-moz-meter-bar{background:var(--blue)}
+.source-index{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.source-index summary{cursor:pointer;color:var(--blue);display:list-item}
+#source-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding-top:9px}
+#source-list a{font-size:.89rem;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.file-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.visuals figure{margin:0;background:#0a1828;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.visuals img{display:block;width:100%;height:auto}
+.visuals figcaption{padding:8px 12px;color:var(--mute);font-size:.88rem}
+.footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:30px;padding:13px 0 27px;color:var(--mute);font-size:.89rem}
+.footer a{color:var(--blue)}
+@media(max-width:1100px){
+  .shell{width:calc(100% - 44px)}.workspace{grid-template-columns:160px minmax(0,1fr);gap:19px}
+  .hero-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .briefing{padding:16px 12px}.valuation-mini{gap:5px}.valuation-mini div{padding:8px 6px}
+}
+@media(max-width:860px){
+  html{scroll-padding-top:125px}.workspace{display:block}.sidebar{position:sticky;top:67px;z-index:4;margin:0;padding:0;background:#081421f0;backdrop-filter:blur(12px);border-right:0;border-bottom:1px solid var(--line)}
+  .nav{display:flex;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;gap:4px;padding:6px 0}
+  .nav a{padding:7px 9px;border-left:0;border-bottom:2px solid transparent;white-space:nowrap}
+  .nav a:hover,.nav a[aria-current]{border-bottom-color:var(--green);border-radius:6px 6px 0 0}
+  .sidebar-footer{display:none}main{padding-top:28px}
+}
+@media(max-width:650px){
+  .shell{width:calc(100% - 26px)}.topbar-inner{min-height:60px}.sidebar{top:60px}
+  .top-actions{gap:5px}.publication{display:none}.button{min-height:38px;padding:6px 11px;font-size:.86rem}
+  .brand{gap:7px;font-size:.94rem}.mark{width:30px;height:30px}
+  .hero-grid,.two-cols,.indicator-list{grid-template-columns:1fr}
+  .market{padding:15px 12px 0}.market-metrics{margin:12px -12px 0;padding:11px 12px 12px}
+  .chart{height:156px;margin-top:10px}.chart-toolbar{font-size:.73rem}
+  .briefing,.block{padding:15px}.briefing h2{font-size:1.05rem}
+  .valuation-mini div{padding:7px}.valuation-mini strong{font-size:1.1rem}
+  .watch-strip{padding:9px 6px;gap:1px}.watch-strip div{padding:2px 4px 2px 6px}
+  .watch-strip strong{font-size:1.06rem}.watch-strip span,.watch-strip small{font-size:.73rem}
+  .chapter{padding-top:35px}.signals dl div{grid-template-columns:1fr;gap:0}
+  .stock-head{gap:5px}.stock-head>div{padding:6px}.stock-head strong{font-size:1.15rem}
+  .stock-head .rating{font-size:.99rem}.percentile{gap:6px;grid-template-columns:37px repeat(2,minmax(0,1fr))}
+  .percentile div{grid-template-columns:auto 1fr;gap:4px}.percentile small{font-size:.71rem}
+  #source-list{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.simulator-entry{margin:-9px 0 16px;color:var(--green);border-color:#32685f}
+
+.iphone-app-nav{display:none}
+@media (display-mode:standalone) and (max-width:860px){
+  html{scroll-padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+  .topbar{padding-top:env(safe-area-inset-top)}
+  .sidebar{top:calc(67px + env(safe-area-inset-top))}
+  .iphone-app-nav{
+    position:fixed;z-index:6;inset:auto 0 0;display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:center;
+    padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+    border-top:1px solid var(--line);background:#081421f5;backdrop-filter:blur(12px);
+  }
+  .iphone-app-nav a{
+    display:grid;place-items:center;min-height:44px;padding:5px 2px;
+    border-radius:9px;color:var(--mute);font-size:.875rem;text-align:center;
+  }
+  .iphone-app-nav a[aria-current=page]{background:#153b3a;color:var(--green);font-weight:700}
+}
+@media (display-mode:standalone) and (max-width:650px){
+  html{scroll-padding-top:calc(125px + env(safe-area-inset-top))}
+  .sidebar{top:calc(60px + env(safe-area-inset-top))}
+}
+
+</style>
+  <style>
+.sim-main{max-width:1120px;padding-top:32px}
+.sim-title{margin-bottom:24px}
+.sim-title h1{font-size:clamp(2rem,5vw,3.55rem)}
+.sim-title .dek{margin-bottom:0}
+.sim-form{padding:20px}
+.sim-form h2{font-size:1.24rem;margin-bottom:12px}
+.input-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sim-main label{display:grid;gap:5px;font-size:.9rem;color:#c5d8e9;line-height:1.4}
+.sim-main input:not([type=range]),.sim-main select{
+  display:block;width:100%;min-height:44px;border-radius:9px;border:1px solid #39526b;
+  padding:8px 10px;background:#091625;color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;
+}
+.sim-main select{appearance:none;background:linear-gradient(45deg,transparent 50%,#a0b4c9 50%) right 16px center / 5px 5px no-repeat,linear-gradient(135deg,#a0b4c9 50%,transparent 50%) right 11px center / 5px 5px no-repeat,#091625;padding-right:34px}
+.sim-note{margin:7px 0 0;color:var(--mute);font-size:.88rem;line-height:1.6}
+.rate-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:14px;border-top:1px solid var(--line);margin-top:15px;padding-top:13px}
+.rate-settings .sim-note{margin-top:4px}
+.rates{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.with-unit{display:block;position:relative}
+.with-unit input{padding-right:22px!important}
+.with-unit>span{position:absolute;right:8px;top:10px;pointer-events:none;color:var(--mute);font-size:.93rem}
+.rate-low{color:var(--coral)}.rate-base{color:var(--green)}.rate-high{color:var(--blue)}.rate-paid{color:#bacddd}
+.error{color:var(--coral);font-size:.92rem;margin-top:8px}
+.sim-section{padding-top:32px}
+.projection-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:12px}
+.result-card{padding:13px 15px;background:var(--raise);border:1px solid var(--line);border-radius:12px;min-width:0}
+.result-card>span{display:block;font-weight:700;font-size:.91rem}
+.result-card strong{display:block;margin-top:1px;font-size:clamp(1.2rem,3vw,1.78rem);line-height:1.35}
+.result-card small{display:block;margin-top:3px;color:var(--mute);font-size:.86rem}
+.result-card strong,.result-card small,.goal-results strong,.playing-values strong,.history-metrics strong{overflow-wrap:anywhere}
+.sim-plot,.goal{padding:17px 19px}
+.plot-top,.goal-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.plot-top button,.period-presets button{cursor:pointer}
+.plot-legend{display:flex;flex-wrap:wrap;gap:6px 17px;margin:9px 0 3px;font-size:.87rem}
+.plot-legend span,.rate-key{display:inline-flex;align-items:center;gap:6px}
+.plot-legend span::before,.rate-key::before{content:"";height:3px;width:16px;border-radius:4px;background:currentColor}
+.plot-legend .rate-paid::before{height:0;border-top:2px dashed currentColor;background:none}
+.canvas-box{height:275px;min-width:0}
+.canvas-box canvas{width:100%;height:100%;display:block}
+.timeline{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:10px;margin:9px 0 11px}
+.timeline output{font-size:.88rem;font-weight:700;color:#d6e5f1}
+.timeline input{width:100%;height:30px;accent-color:var(--green);cursor:pointer;margin:0}
+.playing-values,.goal-results,.history-metrics{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.playing-values>div,.goal-results>div,.history-metrics>div{border:1px solid var(--line);border-radius:9px;background:#0a1928;padding:8px 10px}
+.playing-values span,.goal-results span,.goal-results small,.history-metrics span{display:block;color:var(--mute);font-size:.84rem;line-height:1.4}
+.playing-values strong,.goal-results strong,.history-metrics strong{display:block;font-size:1.08rem;line-height:1.45;margin-top:2px}
+.goal{margin-top:12px}.goal-top label{flex:0 0 185px}
+.goal-results{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.goal-results strong{color:var(--green);font-size:1.4rem}
+.historical-controls label{min-width:157px}
+.period-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.period-presets button{border:1px solid var(--line);background:#0b1a29;border-radius:8px;padding:5px 10px;color:#d1e0ef;font-size:.86rem;min-height:34px}
+.period-presets button:hover:not(:disabled){border-color:var(--green)}
+.period-presets button:disabled{opacity:.53;cursor:default}
+.history-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rolling{margin-top:12px}
+.rolling .history-metrics{margin-top:10px}
+@media(max-width:650px){
+  .sim-main{padding-top:16px}
+  .sim-form,.sim-plot,.goal{padding:12px}
+  .sim-title{margin-bottom:15px}
+  .input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rate-settings{grid-template-columns:minmax(0,1fr);gap:8px}
+  .rates{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .sim-section{padding-top:24px}
+  .projection-cards{grid-template-columns:1fr;gap:6px}
+  .result-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 8px;padding:7px 10px}
+  .result-card small{grid-column:1/-1;margin-top:0}
+  .result-card strong{margin:0;font-size:1.23rem;text-align:right}
+  .canvas-box{height:196px}
+  .goal-top,.historical-controls{align-items:stretch;flex-direction:column;gap:9px}
+  .goal-top label{flex:auto}
+  .playing-values>div,.goal-results>div,.history-metrics>div{padding:6px}
+  .history-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .playing-values strong,.history-metrics strong{font-size:.95rem}
+}
+
+.rate-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:11px}
+.rate-actions .button{color:var(--green);background:#0a1b29;min-height:36px;padding:5px 9px;cursor:pointer}
+.rate-actions .button:hover{border-color:var(--green)}
+.rate-actions small{color:var(--mute);font-size:.84rem}
+
+</style>
+  
+  
+  
+  
+  
+  
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="QQQ 研究">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳至模拟器</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QQQ 研究工作台</span></a>
+      <div class="top-actions"><a class="button" href="index.html">今日报告</a></div>
+    </div>
+  </header>
+  <main id="main" class="shell sim-main">
+    <div class="sim-title">
+      <h1>QQQ 回测与定投模拟</h1>
+      <p class="dek">试算一笔本金加每月定投。用相同投入对照历史，再看看不同收益假设下能积累多少。</p>
+      <a class="button" href="leverage.html">比较 QQQ、QLD、TQQQ</a>
+    </div>
+
+    <form id="sim-form" class="panel sim-form">
+      <h2>投入设置</h2>
+      <div class="input-grid">
+        <label>显示币种<select id="currency"><option value="CNY">人民币 (CNY)</option><option value="USD">美元 (USD)</option></select></label>
+        <label>起始本金<input id="principal" type="number" min="0" max="1000000000" step="0.01" value="10000" inputmode="decimal" required></label>
+        <label>每月定投<input id="monthly" type="number" min="0" max="1000000000" step="0.01" value="1000" inputmode="decimal" required></label>
+        <label>投资年限<input id="years" type="number" min="1" max="25" step="1" value="10" inputmode="numeric" required></label>
+      </div>
+      <p class="sim-note">示例金额可直接修改。人民币按汇率不变演示，切换币种只改显示单位。定投设为每月月末投入。</p>
+      <div class="rate-settings">
+        <div><h3>未来情景年化收益率</h3><p class="sim-note">默认 −2%、6%、10% 是演示用假设。可以手动调整，也可以加载历史同期限的年化分位作参考。</p></div>
+        <div class="input-grid rates">
+          <label><span class="rate-key rate-low">压力</span><span class="with-unit"><input id="rate-low" type="number" min="-99" max="100" step="0.1" value="-2" inputmode="decimal" required><span>%</span></span></label>
+          <label><span class="rate-key rate-base">基准</span><span class="with-unit"><input id="rate-base" type="number" min="-99" max="100" step="0.1" value="6" inputmode="decimal" required><span>%</span></span></label>
+          <label><span class="rate-key rate-high">乐观</span><span class="with-unit"><input id="rate-high" type="number" min="-99" max="100" step="0.1" value="10" inputmode="decimal" required><span>%</span></span></label>
+        </div>
+      </div>
+      <div class="rate-actions"><button type="button" class="button" id="history-rates">用历史分位填入</button><button type="button" class="button" id="default-rates">恢复演示值</button><small id="rate-origin" aria-live="polite">当前使用演示假设</small></div>
+      <p id="input-error" class="error" role="alert" hidden></p>
+    </form>
+
+    <section class="chapter sim-section" id="future">
+      <div class="section-heading"><h2>未来定投情景</h2><span id="future-horizon"></span></div>
+      <div class="projection-cards" id="projection-results"></div>
+      <div class="panel sim-plot">
+        <div class="plot-top"><h3>本金与收益怎么累积</h3><button type="button" id="playback" class="button primary">播放动画</button></div>
+        <div class="plot-legend" aria-hidden="true"><span class="rate-low">压力</span><span class="rate-base">基准</span><span class="rate-high">乐观</span><span class="rate-paid">累计投入</span></div>
+        <div class="canvas-box"><canvas id="future-chart" role="img" aria-label="未来资产情景曲线"></canvas></div>
+        <div class="timeline"><output id="play-month" for="future-month">第 0 月</output><input id="future-month" type="range" min="0" max="120" value="120" aria-label="查看未来第几个月"></div>
+        <div class="playing-values"><div><span>累计投入</span><strong id="play-paid"></strong></div><div><span>基准情景资产</span><strong id="play-balance"></strong></div><div><span>基准情景收益</span><strong id="play-gain"></strong></div></div>
+        <p class="sim-note">各情景按固定月复利计算。真实市场每个月都会波动，可能发生亏损。</p>
+      </div>
+      <section id="goal" class="panel goal">
+        <div class="goal-top"><div><h3>想达到多少，倒推要投多少</h3><p class="sim-note" id="goal-rate"></p></div><label>目标金额<input id="goal-amount" type="number" min="0.01" max="1000000000000" step="0.01" value="200000" inputmode="decimal"></label></div>
+        <div id="goal-results" class="goal-results">
+          <div><span>本金按当前设置</span><strong id="required-monthly"></strong><small>所需每月定投</small></div>
+          <div><span>月定投按当前设置</span><strong id="required-principal"></strong><small>所需起始本金</small></div>
+        </div>
+        <p id="goal-error" class="error" role="alert" hidden>请输入 0.01 至 1 万亿元之间的目标金额。</p>
+      </section>
+    </section>
+
+    <section class="chapter sim-section" id="history">
+      <div class="section-heading"><h2>历史定投回测</h2><span>QQQ 月度总回报近似值</span></div>
+      <div class="panel sim-plot">
+        <div class="plot-top historical-controls"><div><h3>如果当时开始买 QQQ</h3><p id="historical-window" class="sim-note"></p></div><label>首个投资月<select id="history-start"></select></label></div>
+        <div class="period-presets" aria-label="历史起点快捷选择">
+          <button type="button" data-start="latest">最近可用</button>
+          <button type="button" data-start="2000-01">互联网泡沫</button>
+          <button type="button" data-start="2007-10">金融危机前</button>
+          <button type="button" data-start="2022-01">2022 年回撤</button>
+        </div>
+        <div class="history-metrics" id="historical-results"></div>
+        <div class="plot-legend" aria-hidden="true"><span class="rate-base">回测资产</span><span class="rate-paid">累计投入</span></div>
+        <div class="canvas-box"><canvas id="history-chart" role="img" aria-label="历史回测资产曲线"></canvas></div>
+      </div>
+      <div class="panel block rolling">
+        <h3>换个起点，结果差多少</h3>
+        <p id="rolling-description" class="sim-note"></p>
+        <div id="rolling-values" class="history-metrics"></div>
+        <p class="sim-note" id="annual-history"></p>
+        <p class="sim-note">亏损比例指期末资产低于累计投入的历史窗口占比。窗口彼此重叠，比例不能当作未来概率。资产最大回撤按 QQQ 月末总回报指数计算，投入资金不会掩盖跌幅。</p>
+      </div>
+    </section>
+
+    <section class="chapter sim-section" id="method">
+      <div class="section-heading"><h2>数据和计算口径</h2></div>
+      <div class="panel block">
+        <p>历史使用 1999-04 到 2026-10 的 331 个完整月份。ReturnsView 按股息与拆分调整收盘价，公开月回报显示到 0.1 个百分点，因此回测为近似结果。区间首月月初投入起始本金，每个月先计算当月收益，再加入月末的定投。可买零碎份额，金额未扣个人税务、交易成本或换汇；人民币演示按固定汇率假设。</p>
+        <p>未来将年化假设转换成等效月收益率，复利计算资产。目标倒推使用基准情景，并固定你输入的本金或月定投其中一项。可把历史同期限的 QQQ 年化总回报第 10、50、90 分位带入三组未来情景，用于比较历史参考水平。未来情景与目标倒推均不能保证实际收益。</p>
+        <div class="source-links"><a href="https://returnsview.com/stock/QQQ/" target="_blank" rel="noopener">ReturnsView · QQQ 月度回报</a><a href="https://returnsview.com/methodology/" target="_blank" rel="noopener">ReturnsView · 计算方法</a><a href="https://finance.yahoo.com/quote/QQQ/performance/" target="_blank" rel="noopener">Yahoo Finance · 年度总回报交叉核对</a></div>
+      </div>
+    </section>
+    <footer class="footer"><a href="index.html">返回 QQQ 研究工作台</a><a href="#top">返回顶部</a></footer>
+  </main>
+  <nav class="iphone-app-nav" aria-label="工作台页面">
+    <a href="index.html">研究报告</a>
+    <a href="simulator.html" aria-current="page">定投模拟</a>
+    <a href="leverage.html">杠杆研究</a>
+  </nav>
+<script>
+window.qqqMonthly = [["1999-04",2.4],["1999-05",-3.1],["1999-06",10.8],["1999-07",-1.8],["1999-08",5.5],["1999-09",0.8],["1999-10",9.2],["1999-11",11.8],["1999-12",24.3],["2000-01",-1.9],["2000-02",19],["2000-03",2.6],["2000-04",-13.5],["2000-05",-12.3],["2000-06",12.4],["2000-07",-4.3],["2000-08",13.6],["2000-09",-12.7],["2000-10",-7.9],["2000-11",-22.9],["2000-12",-7.3],["2001-01",10.2],["2001-02",-26.2],["2001-03",-17.5],["2001-04",17.9],["2001-05",-3.1],["2001-06",2.2],["2001-07",-8.6],["2001-08",-12.3],["2001-09",-20.9],["2001-10",17],["2001-11",17],["2001-12",-1.9],["2002-01",-1],["2002-02",-12.3],["2002-03",6.8],["2002-04",-12],["2002-05",-5.3],["2002-06",-13.1],["2002-07",-8.6],["2002-08",-1.5],["2002-09",-11.8],["2002-10",18.5],["2002-11",12.9],["2002-12",-12.1],["2003-01",0.3],["2003-02",3],["2003-03",0.4],["2003-04",8.7],["2003-05",8.5],["2003-06",0.5],["2003-07",6.2],["2003-08",5],["2003-09",-2.9],["2003-10",8.5],["2003-11",0.6],["2003-12",3.1],["2004-01",1.7],["2004-02",-1.4],["2004-03",-2],["2004-04",-3],["2004-05",5.1],["2004-06",3.3],["2004-07",-7.5],["2004-08",-2.5],["2004-09",3.3],["2004-10",5],["2004-11",6],["2004-12",3],["2005-01",-6.3],["2005-02",-0.5],["2005-03",-1.8],["2005-04",-4.3],["2005-05",8.9],["2005-06",-3.3],["2005-07",7.6],["2005-08",-1.5],["2005-09",1.2],["2005-10",-1.5],["2005-11",6.1],["2005-12",-1.8],["2006-01",3.9],["2006-02",-2.1],["2006-03",2.1],["2006-04",-0.2],["2006-05",-7.2],["2006-06",-0.1],["2006-07",-4.3],["2006-08",4.8],["2006-09",4.6],["2006-10",4.8],["2006-11",3.4],["2006-12",-1.9],["2007-01",2.1],["2007-02",-1.7],["2007-03",0.5],["2007-04",5.6],["2007-05",3.1],["2007-06",0.5],["2007-07",-0.1],["2007-08",2.8],["2007-09",5.3],["2007-10",7],["2007-11",-6.8],["2007-12",-0.1],["2008-01",-11.9],["2008-02",-4.8],["2008-03",1.9],["2008-04",8],["2008-05",5.9],["2008-06",-9.6],["2008-07",0.6],["2008-08",1.4],["2008-09",-15.6],["2008-10",-15.5],["2008-11",-11.5],["2008-12",2.3],["2009-01",-2.3],["2009-02",-5.3],["2009-03",10.3],["2009-04",13.1],["2009-05",3.2],["2009-06",3],["2009-07",8.4],["2009-08",1.5],["2009-09",5.7],["2009-10",-3],["2009-11",6.3],["2009-12",5.2],["2010-01",-6.5],["2010-02",4.6],["2010-03",7.7],["2010-04",2.2],["2010-05",-7.4],["2010-06",-6],["2010-07",7.3],["2010-08",-5.1],["2010-09",13.2],["2010-10",6.3],["2010-11",-0.2],["2010-12",4.8],["2011-01",2.8],["2011-02",3.2],["2011-03",-0.5],["2011-04",2.9],["2011-05",-1.2],["2011-06",-2],["2011-07",1.7],["2011-08",-5.1],["2011-09",-4.5],["2011-10",10.4],["2011-11",-2.7],["2011-12",-0.6],["2012-01",8.4],["2012-02",6.4],["2012-03",5],["2012-04",-1.2],["2012-05",-7],["2012-06",3.6],["2012-07",1],["2012-08",5.2],["2012-09",0.9],["2012-10",-5.3],["2012-11",1.3],["2012-12",-0.5],["2013-01",2.7],["2013-02",0.3],["2013-03",3],["2013-04",2.5],["2013-05",3.6],["2013-06",-2.4],["2013-07",6.3],["2013-08",-0.4],["2013-09",4.8],["2013-10",5],["2013-11",3.5],["2013-12",2.9],["2014-01",-1.9],["2014-02",5.2],["2014-03",-2.7],["2014-04",-0.3],["2014-05",4.5],["2014-06",3.1],["2014-07",1.2],["2014-08",5],["2014-09",-0.8],["2014-10",2.6],["2014-11",4.5],["2014-12",-2.2],["2015-01",-2.1],["2015-02",7.2],["2015-03",-2.4],["2015-04",1.9],["2015-05",2.3],["2015-06",-2.5],["2015-07",4.6],["2015-08",-6.8],["2015-09",-2.2],["2015-10",11.4],["2015-11",0.6],["2015-12",-1.6],["2016-01",-6.9],["2016-02",-1.6],["2016-03",6.8],["2016-04",-3.2],["2016-05",4.4],["2016-06",-2.3],["2016-07",7.2],["2016-08",1.1],["2016-09",2.2],["2016-10",-1.5],["2016-11",0.4],["2016-12",1.1],["2017-01",5.1],["2017-02",4.4],["2017-03",2],["2017-04",2.7],["2017-05",3.9],["2017-06",-2.3],["2017-07",4.1],["2017-08",2.1],["2017-09",-0.3],["2017-10",4.6],["2017-11",2],["2017-12",0.6],["2018-01",8.8],["2018-02",-1.3],["2018-03",-4.1],["2018-04",0.5],["2018-05",5.7],["2018-06",1.1],["2018-07",2.8],["2018-08",5.8],["2018-09",-0.3],["2018-10",-8.6],["2018-11",-0.3],["2018-12",-8.7],["2019-01",9],["2019-02",3],["2019-03",3.9],["2019-04",5.5],["2019-05",-8.2],["2019-06",7.6],["2019-07",2.3],["2019-08",-1.9],["2019-09",0.9],["2019-10",4.4],["2019-11",4.1],["2019-12",3.9],["2020-01",3],["2020-02",-6.1],["2020-03",-7.3],["2020-04",15],["2020-05",6.6],["2020-06",6.3],["2020-07",7.3],["2020-08",10.9],["2020-09",-5.8],["2020-10",-3],["2020-11",11.2],["2020-12",4.9],["2021-01",0.3],["2021-02",-0.1],["2021-03",1.7],["2021-04",5.9],["2021-05",-1.2],["2021-06",6.3],["2021-07",2.9],["2021-08",4.2],["2021-09",-5.7],["2021-10",7.9],["2021-11",2],["2021-12",1.1],["2022-01",-8.8],["2022-02",-4.5],["2022-03",4.7],["2022-04",-13.6],["2022-05",-1.6],["2022-06",-8.9],["2022-07",12.6],["2022-08",-5.1],["2022-09",-10.5],["2022-10",4],["2022-11",5.5],["2022-12",-9],["2023-01",10.6],["2023-02",-0.4],["2023-03",9.5],["2023-04",0.5],["2023-05",7.9],["2023-06",6.3],["2023-07",3.9],["2023-08",-1.5],["2023-09",-5.1],["2023-10",-2.1],["2023-11",10.8],["2023-12",5.6],["2024-01",1.8],["2024-02",5.3],["2024-03",1.3],["2024-04",-4.4],["2024-05",6.2],["2024-06",6.5],["2024-07",-1.7],["2024-08",1.1],["2024-09",2.6],["2024-10",-0.9],["2024-11",5.3],["2024-12",0.5],["2025-01",2.2],["2025-02",-2.7],["2025-03",-7.6],["2025-04",1.4],["2025-05",9.2],["2025-06",6.4],["2025-07",2.4],["2025-08",0.9],["2025-09",5.4],["2025-10",4.8],["2025-11",-1.6],["2025-12",-0.7],["2026-01",1.2],["2026-02",-2.3],["2026-03",-4.8],["2026-04",15.7],["2026-05",10.6],["2026-06",-0.1],["2026-07",-6.6],["2026-08",4.1],["2026-09",3.3],["2026-10",-6.7]];
+
+</script>
+<script>
+'use strict';
+
+(() => {
+  // Rates are decimal returns; deposits occur after the month's return.
+  function modelPath(initial, deposit, rates) {
+    let balance = initial;
+    let index = 1;
+    let peak = 1;
+    let drawdown = 0;
+    const path = [{ balance, paid: initial }];
+    for (let month = 0; month < rates.length; month += 1) {
+      const factor = 1 + rates[month];
+      balance = balance * factor + deposit;
+      index *= factor;
+      peak = Math.max(peak, index);
+      drawdown = Math.min(drawdown, index / peak - 1);
+      path.push({ balance, paid: initial + deposit * (month + 1) });
+    }
+    return { path, drawdown };
+  }
+
+  function monthlyReturn(annualPercent) {
+    return Math.expm1(Math.log1p(annualPercent / 100) / 12);
+  }
+
+  function requiredAmounts(target, initial, deposit, months, rate) {
+    const principalFactor = (1 + rate) ** months;
+    const depositFactor = modelPath(0, 1, Array(months).fill(rate)).path.at(-1).balance;
+    return {
+      monthly: Math.max(0, (target - initial * principalFactor) / depositFactor),
+      initial: Math.max(0, (target - deposit * depositFactor) / principalFactor),
+    };
+  }
+
+  function quantile(sorted, probability) {
+    const index = (sorted.length - 1) * probability;
+    const lower = Math.floor(index);
+    return sorted[lower] + (sorted[Math.ceil(index)] - sorted[lower]) * (index - lower);
+  }
+
+  function rollingResults(initial, deposit, rates, months) {
+    const count = rates.length - months + 1;
+    const results = Array.from({ length: count }, (_, i) =>
+      modelPath(initial, deposit, rates.slice(i, i + months)).path.at(-1).balance
+    ).sort((a, b) => a - b);
+    const historyGrowth = rates.reduce((prefix, rate) => {
+      prefix.push(prefix.at(-1) + Math.log1p(rate));
+      return prefix;
+    }, [0]);
+    const annualReturns = Array.from({ length: count }, (_, i) =>
+      Math.expm1((historyGrowth[i + months] - historyGrowth[i]) * 12 / months)
+    ).sort((a, b) => a - b);
+    const paid = initial + deposit * months;
+    const lossTolerance = Math.max(0.005, paid * 1e-12);
+    return {
+      count,
+      annualReturns: [.10, .50, .90].map((percentile) => quantile(annualReturns, percentile)),
+      low: quantile(results, .10),
+      median: quantile(results, .50),
+      high: quantile(results, .90),
+      lossRate: results.filter((value) => paid - value >= lossTolerance).length / count,
+    };
+  }
+
+  window.qqqSimulationMath = { modelPath, monthlyReturn, requiredAmounts, rollingResults };
+})();
+
+</script>
+<script>
+'use strict';
+
+const byId = (id) => document.getElementById(id);
+const form = byId('sim-form');
+const range = byId('future-month');
+const historyStart = byId('history-start');
+const playButton = byId('playback');
+const goal = byId('goal-amount');
+const records = window.qqqMonthly;
+const rates = records.map(([, rate]) => rate / 100);
+const { modelPath, monthlyReturn, requiredAmounts, rollingResults } = window.qqqSimulationMath;
+const scenarioNames = ['压力', '基准', '乐观'];
+const scenarioKeys = ['low', 'base', 'high'];
+const colors = ['#ffaaa3', '#62e5ba', '#9cbeff'];
+const paidColor = '#bacddd';
+const moneyFormats = Object.fromEntries(['CNY', 'USD'].map((currency) => [
+  currency, new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'zh-CN', { style: 'currency', currency, maximumFractionDigits: 0 }),
+]));
+const exactFormats = Object.fromEntries(['CNY', 'USD'].map((currency) => [
+  currency, new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'zh-CN', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+]));
+
+let inputs;
+let futures;
+let historical;
+let frame = null;
+let current = 0;
+let hasPlayed = false;
+let priorYears;
+let preferredStart = 'latest';
+let historyAnnual;
+let rateOrigin = 'demo';
+const demoRates = [-2, 6, 10];
+
+function formatMoney(value, exact = false) {
+  return (exact ? exactFormats : moneyFormats)[inputs.currency].format(Math.abs(value) < 0.000001 ? 0 : value);
+}
+
+function formatPct(value, digits = 1) {
+  return new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: digits }).format(value);
+}
+
+function metric(label, value, css) {
+  const card = document.createElement('div');
+  const name = document.createElement('span');
+  const number = document.createElement('strong');
+  name.textContent = label;
+  number.textContent = value;
+  if (css) number.className = css;
+  card.append(name, number);
+  return card;
+}
+
+function renderProjection() {
+  const cards = futures.map(({ path }, index) => {
+    const { balance, paid } = path.at(-1);
+    const card = metric(scenarioNames[index] + ' · ' + formatPct(inputs.annual[index] / 100), formatMoney(balance), 'rate-' + scenarioKeys[index]);
+    card.className = 'result-card';
+    const gain = document.createElement('small');
+    gain.textContent = '期末收益 ' + formatMoney(balance - paid);
+    card.append(gain);
+    return card;
+  });
+  byId('projection-results').replaceChildren(...cards);
+  byId('future-horizon').textContent = '第 ' + inputs.years + ' 年末 · ' + inputs.currency;
+}
+
+function renderGoal() {
+  const annual = inputs.annual[1];
+  byId('goal-rate').textContent = inputs.years + ' 年 · 基准年化 ' + formatPct(annual / 100) + ' · ' + inputs.currency;
+  const value = goal.valueAsNumber;
+  const valid = goal.value !== '' && goal.validity.valid && Number.isFinite(value);
+  byId('goal-error').hidden = valid;
+  if (!valid) {
+    byId('required-monthly').textContent = '—';
+    byId('required-principal').textContent = '—';
+    return;
+  }
+  const required = requiredAmounts(value, inputs.initial, inputs.deposit, inputs.months, monthlyReturn(annual));
+  // Round upwards so the displayed minimum meets the target to the nearest cent.
+  const roundUp = (amount) => Math.ceil(amount * 100 - 1e-8) / 100;
+  byId('required-monthly').textContent = formatMoney(roundUp(required.monthly), true);
+  byId('required-principal').textContent = formatMoney(roundUp(required.initial), true);
+}
+
+function refreshHistoryOptions() {
+  if (priorYears !== inputs.years) {
+    const maxStart = records.length - inputs.months;
+    const options = records.slice(0, maxStart + 1).map(([date]) => new Option(date, date));
+    historyStart.replaceChildren(...options);
+    for (const button of document.querySelectorAll('[data-start]')) {
+      const date = button.dataset.start;
+      button.disabled = date !== 'latest' && date > records[maxStart][0];
+      button.title = button.disabled ? '当前投资年限太长，请缩短年限以查看此起点。' : '';
+    }
+    priorYears = inputs.years;
+  }
+  if (preferredStart !== 'latest' && Array.from(historyStart.options).some((o) => o.value === preferredStart)) {
+    historyStart.value = preferredStart;
+  } else {
+    historyStart.selectedIndex = historyStart.options.length - 1;
+  }
+}
+
+function renderHistory() {
+  const startIndex = records.findIndex(([date]) => date === historyStart.value);
+  const endIndex = startIndex + inputs.months - 1;
+  const start = records[startIndex][0];
+  const end = records[endIndex][0];
+  historical = modelPath(inputs.initial, inputs.deposit, rates.slice(startIndex, endIndex + 1));
+  historical.labels = ['投入时', ...records.slice(startIndex, endIndex + 1).map(([date]) => date)];
+  byId('historical-window').textContent = start + ' 至 ' + end + ' · ' + inputs.months + ' 个完整月份';
+  const { balance, paid } = historical.path.at(-1);
+  byId('historical-results').replaceChildren(
+    metric('累计投入', formatMoney(paid)),
+    metric('回测期末资产', formatMoney(balance), 'rate-base'),
+    metric('期末收益', formatMoney(balance - paid), balance >= paid ? 'rate-base' : 'rate-low'),
+    metric('QQQ 月末最大回撤', formatPct(historical.drawdown, 2), 'rate-low')
+  );
+  drawHistory();
+}
+
+function renderRolling() {
+  const rolling = rollingResults(inputs.initial, inputs.deposit, rates, inputs.months);
+  historyAnnual = rolling.annualReturns;
+  byId('annual-history').textContent = '同期限 QQQ 年化总回报（第 10／50／90 分位） · ' +
+    historyAnnual.map((rate) => formatPct(rate)).join(' / ');
+  byId('rolling-description').textContent = '从每个可用月份出发，用同样的投入金额模拟同样长的区间。本次共有 ' + rolling.count + ' 个 ' + inputs.years + ' 年窗口。';
+  byId('rolling-values').replaceChildren(
+    metric('期末资产 · 第 10 分位', formatMoney(rolling.low)),
+    metric('期末资产 · 中位数', formatMoney(rolling.median), 'rate-base'),
+    metric('期末资产 · 第 90 分位', formatMoney(rolling.high)),
+    metric('历史期末亏损比例', formatPct(rolling.lossRate, 2), 'rate-low')
+  );
+}
+
+function writeRates(values) {
+  scenarioKeys.forEach((key, index) => { byId('rate-' + key).value = values[index]; });
+}
+
+function render() {
+  const yearsInput = byId('years');
+  if (rateOrigin === 'history' && yearsInput.validity.valid && yearsInput.valueAsNumber !== priorYears) {
+    const period = yearsInput.valueAsNumber * 12;
+    const percentiles = rollingResults(0, 0, rates, period).annualReturns;
+    writeRates(percentiles.map((rate) => Number((rate * 100).toFixed(1))));
+  }
+  const annual = scenarioKeys.map((key) => byId('rate-' + key).valueAsNumber);
+  const error = !form.checkValidity()
+    ? '请输入有效金额与年限。金额可为 0，年限须为 1 到 25 年之间的整数。'
+    : annual[0] > annual[1] || annual[1] > annual[2] ? '请设置压力收益率 ≤ 基准收益率 ≤ 乐观收益率。' : '';
+  byId('rate-origin').textContent = {
+    demo: '当前使用演示假设',
+    history: '使用同期限历史第 10／50／90 分位',
+    custom: '当前使用自填假设',
+  }[rateOrigin];
+  byId('input-error').hidden = !error;
+  byId('input-error').textContent = error ? error + ' 下方仍显示上一组有效结果。' : '';
+  if (error) {
+    stopPlayback();
+    return;
+  }
+  stopPlayback();
+  const years = byId('years').valueAsNumber;
+  hasPlayed = false;
+  inputs = {
+    initial: byId('principal').valueAsNumber, deposit: byId('monthly').valueAsNumber,
+    years, months: years * 12, annual, currency: byId('currency').value,
+  };
+  futures = annual.map((rate) => modelPath(inputs.initial, inputs.deposit, Array(inputs.months).fill(monthlyReturn(rate))));
+  range.max = String(inputs.months);
+  setCurrent(inputs.months);
+  renderProjection();
+  renderGoal();
+  refreshHistoryOptions();
+  renderHistory();
+  renderRolling();
+}
+
+function compact(value) {
+  if (value >= 1e12) return (value / 1e12).toPrecision(2).replace(/\.0$/, '') + '万亿';
+  if (value >= 1e8) return (value / 1e8).toPrecision(2).replace(/\.0$/, '') + '亿';
+  if (value >= 1e4) return Number((value / 1e4).toPrecision(2)) + '万';
+  return String(Math.round(value));
+}
+
+function draw(canvas, lines, until, labels) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height) return;
+  const pixelRatio = Math.min(3, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  const max = Math.max(1, ...lines.flatMap((line) => line.data));
+  const magnitude = 10 ** Math.floor(Math.log10(max));
+  const upper = Math.ceil(max / (magnitude / 2)) * magnitude / 2;
+  const left = 51;
+  const right = width - 12;
+  const top = 10;
+  const bottom = height - 21;
+  const last = lines[0].data.length - 1;
+  const xAt = (i) => left + (right - left) * i / last;
+  const yAt = (value) => bottom - (bottom - top) * value / upper;
+
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i += 1) {
+    const value = upper * i / 4;
+    const y = yAt(value);
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.strokeStyle = '#273d50';
+    ctx.lineWidth = .8;
+    ctx.stroke();
+    ctx.fillStyle = '#a0b4c9';
+    ctx.fillText(compact(value), left - 6, y, left - 7);
+  }
+  for (const line of lines) {
+    ctx.beginPath();
+    ctx.strokeStyle = line.color;
+    ctx.lineWidth = line.dashed ? 1.4 : 2.3;
+    ctx.setLineDash(line.dashed ? [4, 4] : []);
+    ctx.lineJoin = 'round';
+    ctx.moveTo(xAt(0), yAt(line.data[0]));
+    for (let i = 1; i <= until; i += 1) ctx.lineTo(xAt(i), yAt(line.data[i]));
+    ctx.stroke();
+    if (!line.dashed) {
+      ctx.beginPath();
+      ctx.fillStyle = line.color;
+      ctx.arc(xAt(until), yAt(line.data[until]), 3.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.setLineDash([]);
+  [0, Math.floor(last / 2), last].forEach((i, pos) => {
+    ctx.fillStyle = '#a0b4c9';
+    ctx.textAlign = ['left', 'center', 'right'][pos];
+    ctx.fillText(labels(i), xAt(i), height - 7);
+  });
+}
+
+function drawFuture() {
+  if (!futures) return;
+  const paths = futures.map(({ path }, i) => ({ color: colors[i], data: path.map((point) => point.balance) }));
+  const paid = futures[1].path.map((point) => point.paid);
+  const canvas = byId('future-chart');
+  draw(canvas, [{ color: paidColor, dashed: true, data: paid }, ...paths], current, (i) => i === 0 ? '开始' : '第 ' + i + ' 月');
+  if (frame === null) {
+    canvas.setAttribute('aria-label', '未来资产情景曲线。第 ' + current + ' 月，压力 ' + formatMoney(paths[0].data[current]) +
+      '，基准 ' + formatMoney(paths[1].data[current]) + '，乐观 ' + formatMoney(paths[2].data[current]) + '，累计投入 ' + formatMoney(paid[current]));
+  }
+}
+
+function drawHistory() {
+  if (!historical) return;
+  const canvas = byId('history-chart');
+  const { path, labels } = historical;
+  draw(canvas, [
+    { color: paidColor, dashed: true, data: path.map(({ paid }) => paid) },
+    { color: colors[1], data: path.map(({ balance }) => balance) },
+  ], path.length - 1, (i) => labels[i]);
+  canvas.setAttribute('aria-label', '历史回测资产曲线。期末投入 ' + formatMoney(path.at(-1).paid) + '，期末资产 ' + formatMoney(path.at(-1).balance));
+}
+
+function setCurrent(month) {
+  current = month;
+  range.value = String(month);
+  range.setAttribute('aria-valuetext', '第 ' + month + ' 月');
+  const { balance, paid } = futures[1].path[month];
+  byId('play-month').textContent = '第 ' + month + ' 月';
+  byId('play-paid').textContent = formatMoney(paid);
+  byId('play-balance').textContent = formatMoney(balance);
+  const gain = byId('play-gain');
+  gain.textContent = formatMoney(balance - paid);
+  gain.className = balance >= paid ? 'rate-base' : 'rate-low';
+  if (frame === null) updatePlayLabel();
+  drawFuture();
+}
+
+function updatePlayLabel() {
+  if (!inputs) return;
+  playButton.textContent = current === 0 || !hasPlayed ? '播放动画' : current === inputs.months ? '重播动画' : '继续播放';
+}
+function stopPlayback() {
+  if (frame !== null) cancelAnimationFrame(frame);
+  frame = null;
+  updatePlayLabel();
+}
+
+playButton.addEventListener('click', () => {
+  if (frame !== null) {
+    stopPlayback();
+    drawFuture();
+    return;
+  }
+  if (current === inputs.months) setCurrent(0);
+  hasPlayed = true;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setCurrent(inputs.months);
+    return;
+  }
+  const firstMonth = current;
+  const startTime = performance.now();
+  const duration = Math.min(12000, Math.max(4500, inputs.months * 58));
+  playButton.textContent = '暂停';
+  const tick = (timestamp) => {
+    const next = Math.min(inputs.months, Math.floor(firstMonth + (timestamp - startTime) / duration * inputs.months));
+    if (next === inputs.months) {
+      frame = null;
+      setCurrent(next);
+    } else {
+      if (next !== current && next >= firstMonth) setCurrent(next);
+      frame = requestAnimationFrame(tick);
+    }
+  };
+  frame = requestAnimationFrame(tick);
+});
+
+range.addEventListener('input', () => {
+  stopPlayback();
+  setCurrent(Number(range.value));
+});
+historyStart.addEventListener('change', () => {
+  preferredStart = historyStart.value;
+  renderHistory();
+});
+for (const button of document.querySelectorAll('[data-start]')) {
+  button.addEventListener('click', () => {
+    preferredStart = button.dataset.start;
+    refreshHistoryOptions();
+    renderHistory();
+  });
+}
+goal.addEventListener('input', renderGoal);
+form.addEventListener('input', (event) => {
+  if (event.target.id.startsWith('rate-')) rateOrigin = 'custom';
+  render();
+});
+byId('history-rates').addEventListener('click', () => {
+  if (!byId('years').validity.valid || !historyAnnual) return;
+  rateOrigin = 'history';
+  writeRates(historyAnnual.map((rate) => Number((rate * 100).toFixed(1))));
+  render();
+});
+byId('default-rates').addEventListener('click', () => {
+  rateOrigin = 'demo';
+  writeRates(demoRates);
+  render();
+});
+form.addEventListener('submit', (event) => event.preventDefault());
+const resize = new ResizeObserver(() => { drawFuture(); drawHistory(); });
+resize.observe(byId('future-chart').parentElement);
+resize.observe(byId('history-chart').parentElement);
+render();
+
+</script></body>
+</html>

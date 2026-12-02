@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08121e">
+<meta name="description" content="对照 QQQ、2 倍 QLD 和 3 倍 TQQQ 的历史收益与回撤，演示每日重置。">
+<title>QQQ｜2 倍与 3 倍杠杆研究</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#08121e;--raise:#0c1a29;--card:#0e1e2f;--card-top:#112338;--line:#21374c;
+  --fg:#eff6fb;--mute:#a0b4c9;--green:#62e5ba;--blue:#9cbeff;--coral:#ffaaa3;--gold:#f3cb82;
+  --bold:650;--radius:18px;--max:1336px;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:90px}
+body{margin:0;background:radial-gradient(ellipse at 65% -25%,#142c45 0%,transparent 55%),var(--bg);color:var(--fg);font-size:1rem;line-height:1.65}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+p{margin:.65rem 0 0}
+h1,h2,h3{line-height:1.25;margin:0}
+h3{font-size:1.1rem}
+strong{font-weight:var(--bold);font-variant-numeric:tabular-nums}
+.skip{position:fixed;z-index:20;transform:translateY(-120%);padding:9px 15px;background:var(--green);color:#082121;top:0;left:10px}
+.skip:focus{transform:none}
+.shell{width:min(var(--max),calc(100% - 68px));margin-inline:auto}
+.topbar{position:sticky;z-index:5;top:0;background:#081421eb;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-inner{min-height:67px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{display:flex;gap:11px;align-items:center;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#0c3f3b;color:var(--green);font-size:1.15rem;font-weight:800}
+.top-actions{display:flex;align-items:center;gap:18px}
+.publication{font-size:.86rem;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:7px 16px;border:1px solid #3b5268;border-radius:11px;font-size:.92rem;font-weight:700;white-space:nowrap}
+.button:hover{background:#1a3247}
+.button.primary{background:var(--green);border-color:var(--green);color:#0b2b25}
+.button.primary:hover{background:#94f4d4}
+.workspace{display:grid;grid-template-columns:190px minmax(0,1fr);gap:34px;align-items:start}
+.sidebar{position:sticky;top:104px;margin-top:56px;border-right:1px solid var(--line);padding:0 15px 0 0}
+.nav{display:grid;gap:3px}
+.nav a{display:block;padding:9px 8px 9px 13px;line-height:1.5;border-left:2px solid transparent;color:var(--mute);font-size:.9rem}
+.nav a:hover,.nav a[aria-current]{background:#12263a;color:var(--fg);border-left-color:var(--green);border-radius:0 7px 7px 0}
+.sidebar-footer{margin-top:21px;padding:15px 12px 0;border-top:1px solid var(--line);font-size:.79rem;color:var(--mute);line-height:1.6}
+main{min-width:0;padding:50px 0 0}
+.overline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--mute);font-size:.85rem;line-height:1.45}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #62e5ba77}
+.divider{height:13px;width:1px;background:#3a5067}
+h1{font-size:clamp(2.25rem,4.5vw,4rem);font-weight:750;letter-spacing:-.055em;margin-top:9px}
+.dek{margin:7px 0 23px;color:#c6d6e7;font-size:clamp(1rem,2vw,1.26rem)}
+.hero-grid,.two-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
+.hero-grid{grid-template-columns:minmax(0,1.58fr) minmax(0,1fr)}
+.panel{min-width:0;background:linear-gradient(146deg,var(--card-top),var(--card) 65%);border:1px solid var(--line);border-radius:var(--radius)}
+.market{padding:20px 21px 0;overflow:hidden}
+.market-header{display:flex;justify-content:space-between;align-items:flex-end;gap:9px}
+.eyebrow{font-size:.77rem;font-weight:700;letter-spacing:.09em;color:#b1c3d5}
+.quote{display:flex;align-items:center;gap:12px;margin-top:3px;line-height:1.2;font-variant-numeric:tabular-nums}
+.quote strong{font-size:clamp(2.1rem,4.3vw,3.55rem);font-weight:750;letter-spacing:-.055em}
+.trend{display:inline-flex;align-items:center;border-radius:8px;background:#113d39;padding:5px 8px;font-size:.92rem;font-weight:700}
+.up{color:var(--green)}.down{color:var(--coral)}.muted{color:var(--mute)}
+.market-note{font-size:.78rem;color:var(--mute);line-height:1.35;text-align:right;white-space:nowrap;padding-bottom:5px}
+.chart{height:183px;position:relative;margin-top:16px}
+.chart canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.tooltip{position:absolute;z-index:1;top:3px;padding:5px 8px;background:#08201f;border:1px solid #397d73;color:var(--fg);border-radius:7px;font-size:.78rem;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.chart-toolbar{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:6px;color:var(--mute);font-size:.76rem}
+.range,.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.range button,.filters button{cursor:pointer;background:#0b1a29;border:1px solid var(--line);border-radius:8px;padding:5px 10px;min-height:34px;color:#c4d2e0;font-size:.88rem}
+.range button[aria-pressed=true],.filters button[aria-pressed=true]{border-color:#3b807b;background:#153b3a;color:var(--green);font-weight:700}
+.range button:hover,.filters button:hover{border-color:var(--green)}
+.market-metrics{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;border-top:1px solid var(--line);margin:15px -21px 0;padding:12px 21px 15px}
+.market-metrics span,.market-metrics strong,.stock-head span,.stock-head strong{display:block}
+.market-metrics span{color:var(--mute);font-size:.82rem;line-height:1.35}
+.market-metrics strong{font-size:1.04rem;padding-top:1px}
+.briefing{padding:22px 19px}
+.briefing h2{font-size:1.14rem}
+.valuation-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0 13px}
+.valuation-mini div{padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:#0b1929}
+.valuation-mini span,.valuation-mini small{display:block;color:var(--mute);font-size:.75rem;line-height:1.4}
+.valuation-mini strong{display:block;font-size:clamp(1rem,1.75vw,1.32rem);white-space:nowrap;margin:.13rem 0;line-height:1.45}
+.valuation-mini small{color:var(--green)}
+.brief-items{margin:0}
+.brief-items div{display:grid;grid-template-columns:35px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.brief-items div:last-child{border:0;padding-bottom:0}
+dt{font-weight:700}
+dd{margin:0}
+.brief-items dt{color:var(--green);font-size:.88rem}
+.brief-items dd{color:#d6e3ef;font-size:.91rem;line-height:1.56}
+.watch-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 14px;margin:13px 0 0;background:#0c1a29;border:1px solid var(--line);border-radius:13px}
+.watch-strip div{min-width:0;padding:2px 8px 2px 12px;border-left:1px solid var(--line);line-height:1.38}
+.watch-strip div:first-child{border:0;padding-left:2px}
+.watch-strip span,.watch-strip small{display:block;color:var(--mute);font-size:.8rem}
+.watch-strip strong{display:block;font-size:1.28rem;margin:2px 0;color:var(--fg)}
+.chapter{padding-top:47px}
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.section-heading h2{font-size:clamp(1.45rem,2.6vw,2.04rem);letter-spacing:-.03em}
+.section-heading>span{color:var(--mute);font-size:.84rem}
+.block{padding:21px}
+.block p{color:#cbd9e7}
+.block p.muted{color:var(--mute)}
+.facts{margin:10px 0 14px}
+.facts div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--mute);font-weight:500;font-size:.91rem}
+.facts dd{text-align:right;font-weight:700}
+.hold-overview{display:flex;gap:12px;color:var(--mute);font-size:.87rem;margin:8px 0}
+.hold-overview strong{color:var(--green)}
+.holding{display:grid;grid-template-columns:65px minmax(72px,1fr) minmax(52px,1.5fr) 56px;gap:7px;align-items:center;padding:4px 0;border-top:1px solid #23354a;font-size:.82rem}
+.holding span:nth-child(2){color:var(--mute)}
+.holding strong:last-child{text-align:right}
+meter{appearance:none;width:100%;height:7px;border:0;border-radius:6px;background:#24384a;vertical-align:middle}
+meter::-webkit-meter-bar{background:#24384a;border:0;border-radius:6px}
+meter::-webkit-meter-optimum-value{background:var(--green);border-radius:6px}
+meter::-moz-meter-bar{background:var(--green)}
+.source-links{display:flex;flex-wrap:wrap;gap:5px 10px;line-height:1.45;margin-top:13px}
+.source-links a{color:var(--blue);font-size:.78rem;text-decoration:underline;text-underline-offset:3px}
+.dated-list{padding:0;margin:8px 0 0;list-style:none}
+.dated-list li{display:grid;grid-template-columns:108px minmax(0,1fr);gap:9px;border-top:1px solid var(--line);padding:9px 0 5px}
+.dated-list li:first-child{border-top:0}
+.dated-list :is(time,li>span){color:var(--green);font-weight:700;font-variant-numeric:tabular-nums;font-size:.89rem}
+.filters{margin-bottom:12px}
+#indicator-count{margin-left:auto;color:var(--mute);font-size:.83rem}
+.indicator-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.indicator{background:var(--raise);border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+.indicator[hidden]{display:none}
+.indicator summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;cursor:pointer;list-style:none}
+.indicator summary::-webkit-details-marker,.source-index summary::-webkit-details-marker{display:none}
+.indicator .metric-name{font-size:.95rem;font-weight:700}
+.indicator .metric-value{grid-column:1/-1;color:#e2edf7;font-size:.93rem;overflow-wrap:anywhere}
+.badge{align-self:start;border:1px solid currentColor;border-radius:5px;padding:1px 5px;font-size:.73rem;line-height:1.45;white-space:nowrap}
+.positive{color:var(--green)}.negative{color:var(--coral)}.neutral{color:var(--blue)}.unknown{color:var(--gold)}
+.indicator .details-body{border-top:1px solid var(--line);margin-top:10px;padding-top:7px;color:#c5d5e5;font-size:.92rem}
+.indicator .details-body p{margin:.25rem 0}
+.disclosure{color:var(--mute);font-size:.76rem}
+.indicator[open] .when-open,.indicator:not([open]) .when-closed{display:inline}
+.indicator[open] .when-closed,.indicator:not([open]) .when-open{display:none}
+.signals{margin-top:13px}
+.signals dl{margin:8px 0 0;display:grid;gap:8px}
+.signals dl div{display:grid;grid-template-columns:132px 1fr;gap:9px}
+.signals dt{color:var(--green);font-size:.9rem}
+.signals dd{font-size:.94rem;color:#cbd9e7}
+.stock-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stock-head>div{background:#0b1929;border:1px solid var(--line);padding:10px 12px;border-radius:10px}
+.stock-head span{font-size:.85rem;color:var(--mute)}
+.stock-head strong{font-size:1.5rem}
+.stock-head .rating{color:var(--green);font-size:1.14rem;margin-top:5px}
+.percentiles{display:grid;gap:0;margin:15px 0}
+.percentile{display:grid;align-items:center;grid-template-columns:50px minmax(0,1fr) minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:8px 0}
+.percentile:first-child{border-top:0}
+.percentile>span{font-size:.87rem;color:var(--mute)}
+.percentile div{display:grid;gap:4px;grid-template-columns:minmax(0,70px) 1fr;align-items:center;font-size:.84rem}
+.percentile b{font-variant-numeric:tabular-nums;font-weight:650}
+.percentile small{color:var(--mute);line-height:1.25;font-size:.75rem}
+.percentile meter{grid-column:1/-1}
+.percentile .pb meter::-webkit-meter-optimum-value{background:var(--blue)}
+.percentile .pb meter::-moz-meter-bar{background:var(--blue)}
+.source-index{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.source-index summary{cursor:pointer;color:var(--blue);display:list-item}
+#source-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding-top:9px}
+#source-list a{font-size:.89rem;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.file-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.visuals figure{margin:0;background:#0a1828;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.visuals img{display:block;width:100%;height:auto}
+.visuals figcaption{padding:8px 12px;color:var(--mute);font-size:.88rem}
+.footer{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:30px;padding:13px 0 27px;color:var(--mute);font-size:.89rem}
+.footer a{color:var(--blue)}
+@media(max-width:1100px){
+  .shell{width:calc(100% - 44px)}.workspace{grid-template-columns:160px minmax(0,1fr);gap:19px}
+  .hero-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .briefing{padding:16px 12px}.valuation-mini{gap:5px}.valuation-mini div{padding:8px 6px}
+}
+@media(max-width:860px){
+  html{scroll-padding-top:125px}.workspace{display:block}.sidebar{position:sticky;top:67px;z-index:4;margin:0;padding:0;background:#081421f0;backdrop-filter:blur(12px);border-right:0;border-bottom:1px solid var(--line)}
+  .nav{display:flex;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;gap:4px;padding:6px 0}
+  .nav a{padding:7px 9px;border-left:0;border-bottom:2px solid transparent;white-space:nowrap}
+  .nav a:hover,.nav a[aria-current]{border-bottom-color:var(--green);border-radius:6px 6px 0 0}
+  .sidebar-footer{display:none}main{padding-top:28px}
+}
+@media(max-width:650px){
+  .shell{width:calc(100% - 26px)}.topbar-inner{min-height:60px}.sidebar{top:60px}
+  .top-actions{gap:5px}.publication{display:none}.button{min-height:38px;padding:6px 11px;font-size:.86rem}
+  .brand{gap:7px;font-size:.94rem}.mark{width:30px;height:30px}
+  .hero-grid,.two-cols,.indicator-list{grid-template-columns:1fr}
+  .market{padding:15px 12px 0}.market-metrics{margin:12px -12px 0;padding:11px 12px 12px}
+  .chart{height:156px;margin-top:10px}.chart-toolbar{font-size:.73rem}
+  .briefing,.block{padding:15px}.briefing h2{font-size:1.05rem}
+  .valuation-mini div{padding:7px}.valuation-mini strong{font-size:1.1rem}
+  .watch-strip{padding:9px 6px;gap:1px}.watch-strip div{padding:2px 4px 2px 6px}
+  .watch-strip strong{font-size:1.06rem}.watch-strip span,.watch-strip small{font-size:.73rem}
+  .chapter{padding-top:35px}.signals dl div{grid-template-columns:1fr;gap:0}
+  .stock-head{gap:5px}.stock-head>div{padding:6px}.stock-head strong{font-size:1.15rem}
+  .stock-head .rating{font-size:.99rem}.percentile{gap:6px;grid-template-columns:37px repeat(2,minmax(0,1fr))}
+  .percentile div{grid-template-columns:auto 1fr;gap:4px}.percentile small{font-size:.71rem}
+  #source-list{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.simulator-entry{margin:-9px 0 16px;color:var(--green);border-color:#32685f}
+
+.iphone-app-nav{display:none}
+@media (display-mode:standalone) and (max-width:860px){
+  html{scroll-padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+  .topbar{padding-top:env(safe-area-inset-top)}
+  .sidebar{top:calc(67px + env(safe-area-inset-top))}
+  .iphone-app-nav{
+    position:fixed;z-index:6;inset:auto 0 0;display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:center;
+    padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+    border-top:1px solid var(--line);background:#081421f5;backdrop-filter:blur(12px);
+  }
+  .iphone-app-nav a{
+    display:grid;place-items:center;min-height:44px;padding:5px 2px;
+    border-radius:9px;color:var(--mute);font-size:.875rem;text-align:center;
+  }
+  .iphone-app-nav a[aria-current=page]{background:#153b3a;color:var(--green);font-weight:700}
+}
+@media (display-mode:standalone) and (max-width:650px){
+  html{scroll-padding-top:calc(125px + env(safe-area-inset-top))}
+  .sidebar{top:calc(60px + env(safe-area-inset-top))}
+}
+
+</style>
+<style>
+.sim-main{max-width:1120px;padding-top:32px}
+.sim-title{margin-bottom:24px}
+.sim-title h1{font-size:clamp(2rem,5vw,3.55rem)}
+.sim-title .dek{margin-bottom:0}
+.sim-form{padding:20px}
+.sim-form h2{font-size:1.24rem;margin-bottom:12px}
+.input-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sim-main label{display:grid;gap:5px;font-size:.9rem;color:#c5d8e9;line-height:1.4}
+.sim-main input:not([type=range]),.sim-main select{
+  display:block;width:100%;min-height:44px;border-radius:9px;border:1px solid #39526b;
+  padding:8px 10px;background:#091625;color:var(--fg);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;
+}
+.sim-main select{appearance:none;background:linear-gradient(45deg,transparent 50%,#a0b4c9 50%) right 16px center / 5px 5px no-repeat,linear-gradient(135deg,#a0b4c9 50%,transparent 50%) right 11px center / 5px 5px no-repeat,#091625;padding-right:34px}
+.sim-note{margin:7px 0 0;color:var(--mute);font-size:.88rem;line-height:1.6}
+.rate-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:14px;border-top:1px solid var(--line);margin-top:15px;padding-top:13px}
+.rate-settings .sim-note{margin-top:4px}
+.rates{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.with-unit{display:block;position:relative}
+.with-unit input{padding-right:22px!important}
+.with-unit>span{position:absolute;right:8px;top:10px;pointer-events:none;color:var(--mute);font-size:.93rem}
+.rate-low{color:var(--coral)}.rate-base{color:var(--green)}.rate-high{color:var(--blue)}.rate-paid{color:#bacddd}
+.error{color:var(--coral);font-size:.92rem;margin-top:8px}
+.sim-section{padding-top:32px}
+.projection-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:12px}
+.result-card{padding:13px 15px;background:var(--raise);border:1px solid var(--line);border-radius:12px;min-width:0}
+.result-card>span{display:block;font-weight:700;font-size:.91rem}
+.result-card strong{display:block;margin-top:1px;font-size:clamp(1.2rem,3vw,1.78rem);line-height:1.35}
+.result-card small{display:block;margin-top:3px;color:var(--mute);font-size:.86rem}
+.result-card strong,.result-card small,.goal-results strong,.playing-values strong,.history-metrics strong{overflow-wrap:anywhere}
+.sim-plot,.goal{padding:17px 19px}
+.plot-top,.goal-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.plot-top button,.period-presets button{cursor:pointer}
+.plot-legend{display:flex;flex-wrap:wrap;gap:6px 17px;margin:9px 0 3px;font-size:.87rem}
+.plot-legend span,.rate-key{display:inline-flex;align-items:center;gap:6px}
+.plot-legend span::before,.rate-key::before{content:"";height:3px;width:16px;border-radius:4px;background:currentColor}
+.plot-legend .rate-paid::before{height:0;border-top:2px dashed currentColor;background:none}
+.canvas-box{height:275px;min-width:0}
+.canvas-box canvas{width:100%;height:100%;display:block}
+.timeline{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:10px;margin:9px 0 11px}
+.timeline output{font-size:.88rem;font-weight:700;color:#d6e5f1}
+.timeline input{width:100%;height:30px;accent-color:var(--green);cursor:pointer;margin:0}
+.playing-values,.goal-results,.history-metrics{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.playing-values>div,.goal-results>div,.history-metrics>div{border:1px solid var(--line);border-radius:9px;background:#0a1928;padding:8px 10px}
+.playing-values span,.goal-results span,.goal-results small,.history-metrics span{display:block;color:var(--mute);font-size:.84rem;line-height:1.4}
+.playing-values strong,.goal-results strong,.history-metrics strong{display:block;font-size:1.08rem;line-height:1.45;margin-top:2px}
+.goal{margin-top:12px}.goal-top label{flex:0 0 185px}
+.goal-results{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.goal-results strong{color:var(--green);font-size:1.4rem}
+.historical-controls label{min-width:157px}
+.period-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.period-presets button{border:1px solid var(--line);background:#0b1a29;border-radius:8px;padding:5px 10px;color:#d1e0ef;font-size:.86rem;min-height:34px}
+.period-presets button:hover:not(:disabled){border-color:var(--green)}
+.period-presets button:disabled{opacity:.53;cursor:default}
+.history-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rolling{margin-top:12px}
+.rolling .history-metrics{margin-top:10px}
+@media(max-width:650px){
+  .sim-main{padding-top:16px}
+  .sim-form,.sim-plot,.goal{padding:12px}
+  .sim-title{margin-bottom:15px}
+  .input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rate-settings{grid-template-columns:minmax(0,1fr);gap:8px}
+  .rates{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .sim-section{padding-top:24px}
+  .projection-cards{grid-template-columns:1fr;gap:6px}
+  .result-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 8px;padding:7px 10px}
+  .result-card small{grid-column:1/-1;margin-top:0}
+  .result-card strong{margin:0;font-size:1.23rem;text-align:right}
+  .canvas-box{height:196px}
+  .goal-top,.historical-controls{align-items:stretch;flex-direction:column;gap:9px}
+  .goal-top label{flex:auto}
+  .playing-values>div,.goal-results>div,.history-metrics>div{padding:6px}
+  .history-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .playing-values strong,.history-metrics strong{font-size:.95rem}
+}
+
+.rate-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:11px}
+.rate-actions .button{color:var(--green);background:#0a1b29;min-height:36px;padding:5px 9px;cursor:pointer}
+.rate-actions .button:hover{border-color:var(--green)}
+.rate-actions small{color:var(--mute);font-size:.84rem}
+
+</style>
+<style>
+.lev-products,.lev-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lev-products h2{font-size:1.18rem}
+.lev-products article>span{font-weight:700;display:block;margin-bottom:7px}
+.lev-products article>a{display:inline-block;margin-top:12px;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.lev-qqq{color:#62e5ba}.lev-qld{color:#9cbeff}.lev-tqqq{color:#f3cb82}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+table caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead{color:var(--mute);line-height:1.4}
+#lev-backtest,#lev-demo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#lev-demo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lev-results{margin:14px 0 8px}
+.lev-results strong{color:inherit}
+.lev-results small{font-variant-numeric:tabular-nums}
+.lev-results .result-card{background:#0a1928}
+.period-presets [aria-pressed=true]{color:var(--green);background:#153b3a;border-color:#3b807b}
+.source-index table{margin-top:10px}
+@media(max-width:650px){
+  .lev-products,.lev-results{gap:6px}
+  .lev-products{grid-template-columns:minmax(0,1fr)}
+  .lev-products article{padding:12px}
+  .lev-products article>span{margin:0 0 4px}
+  .lev-results{grid-template-columns:minmax(0,1fr)}
+  #lev-backtest{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #lev-backtest label:first-child{grid-column:1/-1}
+  #lev-demo{gap:8px}
+  th,td{padding:7px 3px;font-size:.83rem}
+}
+
+</style>
+
+  
+  
+  
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="QQQ 研究">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body id="top">
+<a class="skip" href="#main">跳至研究板块</a>
+<header class="topbar"><div class="shell topbar-inner">
+  <a class="brand" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QQQ 研究工作台</span></a>
+  <div class="top-actions"><a class="button" href="simulator.html">定投模拟</a></div>
+</div></header>
+<main id="main" class="shell sim-main">
+  <div class="sim-title">
+    <div class="overline"><span class="dot"></span> QQQ · QLD · TQQQ</div>
+    <h1>2 倍与 3 倍杠杆研究</h1>
+    <p class="dek">杠杆倍数是对<strong>纳斯达克 100 指数单日涨跌</strong>的目标。连续持有时，每天的涨跌会先后复利，结果取决于市场走过的路径。</p>
+  </div>
+  <div class="lev-products" aria-label="产品对照">
+    <article class="panel block"><span class="lev-qqq">QQQ</span><h2>非杠杆基准</h2><p>跟踪 Nasdaq-100，基金总费率 0.18%。</p><a href="https://www.invesco.com/qqq-etf/en/home.html" target="_blank" rel="noopener">Invesco 产品页</a></article>
+    <article class="panel block"><span class="lev-qld">QLD</span><h2>每日 2 倍</h2><p>成立于 2006-06-19。发行商产品页列示净费率 0.89%，总费率 0.96%。</p><a href="https://www.proshares.com/our-etfs/leveraged-and-inverse/qld" target="_blank" rel="noopener">ProShares 产品页</a></article>
+    <article class="panel block"><span class="lev-tqqq">TQQQ</span><h2>每日 3 倍</h2><p>成立于 2010-02-09。发行商产品页列示净费率 0.78%，总费率 0.94%。</p><a href="https://www.proshares.com/our-etfs/leveraged-and-inverse/tqqq" target="_blank" rel="noopener">ProShares 产品页</a></article>
+  </div>
+  <p class="sim-note">QLD、TQQQ 的单日目标以扣除费用前计。费率为 2026-11-30 查阅的产品页列示值，净费率可能随减免费用条款变化，实际跟踪也受融资与交易成本影响。</p>
+
+  <section class="chapter sim-section" id="risk">
+    <div class="section-heading"><h2>跌得越深，回本越难</h2><span>共同样本 · 2010-02-11 至 2026-11-27</span></div>
+    <div class="panel block lev-risk">
+      <table><caption>三只基金的历史下跌与恢复幅度</caption>
+        <thead><tr><th scope="col">标的</th><th scope="col">2022 年总回报</th><th scope="col">日频最大回撤</th><th scope="col">低点回本所需涨幅</th></tr></thead>
+        <tbody id="risk-rows"></tbody>
+      </table>
+      <p class="sim-note">最大回撤是从自己的前高跌到后续低点的最大跌幅。回本涨幅用跌后剩下的资产作分母。TQQQ 样本从 2010 年开始，三者的共同历史未覆盖 2008 年。</p>
+      <div class="source-links"><a href="https://totalrealreturns.com/n/QLD,QQQ,TQQQ" target="_blank" rel="noopener">Total Real Returns · 历史对照</a><a href="https://tradingninvestment.com/tqqq-returns/" target="_blank" rel="noopener">TradingNInvestment · 日频回撤复核</a></div>
+    </div>
+  </section>
+  <section class="chapter sim-section" id="history">
+    <div class="section-heading"><h2>同一笔本金，历史上会怎样</h2><span>2017–2025 完整自然年</span></div>
+    <div class="panel sim-plot">
+      <form id="lev-backtest">
+        <label>起始本金（美元）<input id="lev-principal" type="number" min="0.01" max="1000000000" step="0.01" value="10000" inputmode="decimal" required></label>
+        <label>开始年份<select id="lev-start"></select></label>
+        <label>结束年份<select id="lev-end"></select></label>
+      </form>
+      <p class="sim-note">首年年初一次性投入，按每个自然年总回报复利，含分红再投资。曲线为年末记录，日内和年内跌幅见上方回撤对照。未扣个人交易成本、税费和换汇。</p>
+      <p id="lev-error" class="error" role="alert" hidden>请输入大于 0 的本金，再查看测算。</p>
+      <div id="lev-results" class="lev-results" aria-live="polite"></div>
+      <div class="canvas-box"><canvas id="lev-chart" role="img" aria-label="三只基金的历史资产走势"></canvas></div>
+      <details class="source-index"><summary>展开所选年份的年度回报</summary>
+        <table><thead><tr><th scope="col">年份</th><th scope="col">QQQ</th><th scope="col">QLD</th><th scope="col">TQQQ</th></tr></thead><tbody id="lev-annual"></tbody></table>
+      </details>
+      <div class="source-links"><a href="https://totalrealreturns.com/n/QLD,QQQ,TQQQ" target="_blank" rel="noopener">Total Real Returns · 含分红的年度数据</a></div>
+    </div>
+  </section>
+  <section class="chapter sim-section" id="reset">
+    <div class="section-heading"><h2>每日重置怎么改变结果</h2><span>两天的指数路径演示</span></div>
+    <div class="panel block">
+      <div class="period-presets" aria-label="两日情景">
+        <button type="button" data-demo="flat" aria-pressed="true">冲高回原点</button>
+        <button type="button" data-demo="up" aria-pressed="false">连续上涨</button>
+        <button type="button" data-demo="down" aria-pressed="false">连续下跌</button>
+      </div>
+      <form id="lev-demo">
+        <label>第 1 天指数变动（%）<input id="lev-day1" type="number" min="-30" max="30" step="any" value="10" inputmode="decimal" required></label>
+        <label>第 2 天指数变动（%）<input id="lev-day2" type="number" min="-30" max="30" step="any" value="-9.09090909090909" inputmode="decimal" required></label>
+      </form>
+      <div id="lev-path" class="lev-results" aria-live="polite"></div>
+      <p class="sim-note">从 100 美元出发，每天按当天的指数涨跌乘以对应倍数，再以变化后的金额计算下一天。这个例子假设跟踪完全准确，忽略费用，便于看清复利。</p>
+      <div class="source-links"><a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/sec" target="_blank" rel="noopener">SEC · 杠杆与反向 ETF 投资者公告</a></div>
+    </div>
+  </section>
+  <footer class="footer"><a href="index.html">返回 QQQ 研究工作台</a><a href="#top">返回顶部</a></footer>
+</main>
+  <nav class="iphone-app-nav" aria-label="工作台页面">
+    <a href="index.html">研究报告</a>
+    <a href="simulator.html">定投模拟</a>
+    <a href="leverage.html" aria-current="page">杠杆研究</a>
+  </nav>
+<script>
+'use strict';
+
+const annual = [[2017,32.66,70.34,118.06],[2018,-0.13,-8.31,-19.79],[2019,38.96,81.69,133.84],[2020,48.62,88.9,110.05],[2021,27.42,54.67,82.98],[2022,-32.58,-60.52,-79.09],[2023,54.86,117.72,198.05],[2024,25.58,42.81,58.27],[2025,20.77,30.36,34.35]];
+const funds = [
+  { ticker:'QQQ', name:'非杠杆', color:'#62e5ba', drawdown:-35.12 },
+  { ticker:'QLD', name:'每日 2 倍', color:'#9cbeff', drawdown:-63.68 },
+  { ticker:'TQQQ', name:'每日 3 倍', color:'#f3cb82', drawdown:-81.66 },
+];
+const last = annual.at(-1)[0];
+const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
+const el = (id) => document.getElementById(id);
+function pct(value, signed = true) {
+  const clean = Math.abs(value) < 0.005 ? 0 : value;
+  return (clean < 0 ? '−' : signed && clean > 0 ? '+' : '') + Math.abs(clean).toFixed(2) + '%';
+}
+function card(fund, amount, subtitle) {
+  const row = document.createElement('div');
+  row.className = 'result-card lev-' + fund.ticker.toLowerCase();
+  const label = document.createElement('span');
+  label.textContent = fund.ticker + ' · ' + fund.name;
+  const figure = document.createElement('strong');
+  figure.textContent = money.format(amount);
+  const detail = document.createElement('small');
+  detail.textContent = subtitle;
+  row.append(label, figure, detail);
+  return row;
+}
+function tableRow(heading, values) {
+  const row = document.createElement('tr');
+  const title = document.createElement('th');
+  title.scope = 'row';
+  title.textContent = heading;
+  row.append(title);
+  for (const value of values) {
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    row.append(cell);
+  }
+  return row;
+}
+const year2022 = annual.find(([year]) => year === 2022);
+el('risk-rows').replaceChildren(...funds.map((fund, i) => {
+  const loss = -fund.drawdown / 100;
+  return tableRow(fund.ticker, [pct(year2022[i+1]), pct(fund.drawdown), pct(100 * loss / (1-loss))]);
+}));
+
+const from = el('lev-start');
+const to = el('lev-end');
+const initial = el('lev-principal');
+from.replaceChildren(...annual.map(([year]) => new Option(year, year)));
+to.replaceChildren(...annual.map(([year]) => new Option(year, year)));
+to.value = last;
+let history;
+const canvas = el('lev-chart');
+function drawChart() {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (!w || !h) return;
+  const scale = Math.min(devicePixelRatio || 1, 3);
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !history) return;
+  ctx.setTransform(scale,0,0,scale,0,0);
+  const high = Math.max(...history.paths.flat());
+  const base = 10 ** Math.floor(Math.log10(high));
+  const max = Math.ceil(high / (base / 2)) * base / 2;
+  const left = 53, right = w - 10, top = 10, bottom = h - 26;
+  const n = history.years.length;
+  const xAt = (i) => left + (right - left) * i / n;
+  const yAt = (value) => bottom - (bottom - top) * value / max;
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const value = max * i / 4;
+    const y = yAt(value);
+    ctx.beginPath();
+    ctx.moveTo(left,y);
+    ctx.lineTo(right,y);
+    ctx.strokeStyle = '#273d50';
+    ctx.stroke();
+    ctx.fillStyle = '#a0b4c9';
+    const digits = new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1}).format(value);
+    ctx.fillText('$'+digits,left-5,y);
+  }
+  history.paths.forEach((series,k) => {
+    ctx.beginPath();
+    ctx.strokeStyle = funds[k].color;
+    ctx.lineWidth = 2.25;
+    ctx.lineJoin = 'round';
+    ctx.moveTo(xAt(0),yAt(series[0]));
+    for (let i = 1; i <= n; i++) ctx.lineTo(xAt(i),yAt(series[i]));
+    ctx.stroke();
+  });
+  for (const i of [...new Set([0,Math.floor(n/2),n])]) {
+    ctx.textAlign = i === 0 ? 'left' : i === n ? 'right' : 'center';
+    ctx.fillText(i === 0 ? '期初' : history.years[i-1]+' 年末',xAt(i),h-9);
+  }
+}
+function calculateHistory(event) {
+  if (Number(from.value) > Number(to.value)) {
+    if (event?.target === to) from.value = to.value;
+    else to.value = from.value;
+  }
+  const inputValid = initial.validity.valid && Number.isFinite(initial.valueAsNumber);
+  el('lev-error').hidden = inputValid;
+  const selected = annual.filter(([year]) => year >= Number(from.value) && year <= Number(to.value));
+  el('lev-annual').replaceChildren(...selected.map(([year,...rates]) => tableRow(year,rates.map((rate) => pct(rate)))));
+  if (!inputValid) {
+    history = undefined;
+    el('lev-results').replaceChildren();
+    canvas.setAttribute('aria-label','等待有效本金');
+    drawChart();
+    return;
+  }
+  const start = initial.valueAsNumber;
+  const paths = funds.map((fund,index) => {
+    let balance = start;
+    return [start,...selected.map((row) => {
+      balance *= 1 + row[index+1]/100;
+      return balance;
+    })];
+  });
+  history = {years:selected.map(([year]) => year),paths};
+  const finals = paths.map((r) => r.at(-1));
+  el('lev-results').replaceChildren(...funds.map((fund,i) => {
+    const value = finals[i];
+    const annualized = (Math.pow(value/start,1/selected.length)-1)*100;
+    return card(fund,value,'累计 '+pct((value/start-1)*100)+' · 年化 '+pct(annualized));
+  }));
+  canvas.setAttribute('aria-label',from.value+' 至 '+to.value+' 年末金额：'+funds.map((fund,i)=>fund.ticker+' '+money.format(finals[i])).join('，'));
+  drawChart();
+}
+const scenarios = {flat:[10,-100/11],up:[5,5],down:[-10,-10]};
+const day1 = el('lev-day1');
+const day2 = el('lev-day2');
+const demo = el('lev-demo');
+const demoButtons = Array.from(document.querySelectorAll('[data-demo]'));
+function demoResults(preset) {
+  for (const b of demoButtons) b.setAttribute('aria-pressed',String(b.dataset.demo === preset));
+  if (!demo.checkValidity()) {
+    el('lev-path').textContent = '请输入 −30% 到 +30% 的两日变动。';
+    return;
+  }
+  const a = day1.valueAsNumber;
+  const b = day2.valueAsNumber;
+  el('lev-path').replaceChildren(...funds.map((fund,i) => {
+    const one = 100 + (i+1)*a;
+    const two = one * (1 + (i+1)*b/100);
+    return card(fund,two,'第 1 天 '+money.format(one)+' · 两日 '+pct(two-100));
+  }));
+}
+for (const button of demoButtons) button.addEventListener('click', () => {
+  [day1.value,day2.value] = scenarios[button.dataset.demo];
+  demoResults(button.dataset.demo);
+});
+demo.addEventListener('input',() => demoResults());
+el('lev-backtest').addEventListener('input',calculateHistory);
+for (const form of document.querySelectorAll('form')) form.addEventListener('submit',(event) => event.preventDefault());
+new ResizeObserver(drawChart).observe(canvas.parentElement);
+calculateHistory();
+demoResults('flat');
+
+</script></body>
+</html>

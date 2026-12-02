@@ -1,0 +1,131 @@
+[
+  {
+    "date": "2026-12-02",
+    "updated": "2026-12-02T14:08:00+08:00",
+    "marketDate": "2026-12-01",
+    "title": "短线反弹延续，中期趋势待确认",
+    "summary": "QQQ 收于 670.01 美元，上涨 1.80%，仍低于 50 日和 200 日均线。观察长端利率、市场广度和盈利预期。",
+    "price": 670.01,
+    "change": 1.8,
+    "week": 5,
+    "month": -2.97,
+    "ma50": 703.04,
+    "ma200": 684.32,
+    "rsi": 49.6,
+    "trailingPE": 26.3,
+    "forwardPE": 18.4,
+    "valuationDate": "2026-12-01",
+    "rates": 5.06,
+    "rateDate": "2026-12-01",
+    "vix": 19.26,
+    "vixDate": "2026-12-01",
+    "flow": [
+      2.63,
+      48.63,
+      200.86
+    ],
+    "flowDate": "2026-11-30",
+    "series": [
+      [
+        "2026-11-13",
+        679.89
+      ],
+      [
+        "2026-11-16",
+        661.75
+      ],
+      [
+        "2026-11-17",
+        656.95
+      ],
+      [
+        "2026-11-18",
+        659.51
+      ],
+      [
+        "2026-11-19",
+        645.04
+      ],
+      [
+        "2026-11-20",
+        608.45
+      ],
+      [
+        "2026-11-23",
+        651.03
+      ],
+      [
+        "2026-11-24",
+        638.1
+      ],
+      [
+        "2026-11-25",
+        633.93
+      ],
+      [
+        "2026-11-27",
+        650.99
+      ],
+      [
+        "2026-11-30",
+        658.15
+      ],
+      [
+        "2026-12-01",
+        670.01
+      ]
+    ],
+    "stockcheck": {
+      "date": "2026-11-27",
+      "pe": 24.7,
+      "pb": 8.2,
+      "peP": [
+        0,
+        5.66,
+        9.07,
+        43.59
+      ],
+      "pbP": [
+        4.38,
+        31.87,
+        56.1,
+        76.8
+      ],
+      "rating": "合理区间"
+    },
+    "sections": [
+      "# 30 秒摘要",
+      "**QQQ 收于 670.01 美元，上涨 1.80%。** 短线反弹延续，收盘仍低于 50 日与 200 日均线，且近 30 天价格仍下跌 2.97%。纳斯达克 100 整体调整后 PE TTM 为 **26.3 倍**，10 年美债收益率为 **5.06%**。当天优先观察长端利率、指数成分股参与度和盈利预期能否兑现。[行情](https://www.techi.com/quote/qqq/historical/) · [技术面](https://candlewise.app/stocks/qqq) · [估值模型](https://chartinmotion.com/markets/nasdaq-100-pe/) · [美国财政部](https://home.treasury.gov/?trk=article-ssr-frontend-pulse_little-text-block)",
+      "# 1 资产概览",
+      "标的是美股原生 Invesco QQQ（美元），跟踪 Nasdaq-100。Invesco 产品资料列示总费率 **0.18%**。同日官方 NAV、基金 PE TTM 和最新持仓权重本期未核实，折溢价随之留空。[Invesco 产品资料](https://www.invesco.com/qqq-etf/en/about.html)",
+      "| 项目 | 数值与口径 |\n|---|---|\n| QQQ 常规收盘 | 670.01 美元，较 11 月 30 日涨 1.80% |\n| 近 7 天／30 天 | +5.00%／−2.97%，用 11 月 24 日／10 月 30 日收盘为基准。30 天基准日为休市日时取此前最近收盘 |\n| 成交量 | 行情商报价会话口径 4,985.14 万股，约为该历史表此前 20 场均量的 0.81 倍。同日该提供商图表序列为 4,837.14 万股，量比采用前者 |\n| 52 周高点距离 | 较行情商所列盘中高点 762.86 美元低约 12.17% |",
+      "收益按报价表显示的收盘序列计算，未计分红和汇率。[报价及成交量口径](https://www.techi.com/quote/qqq/historical/) · [交叉核对收盘](https://makkler.com/labs/markets/symbol/qqq/history) · [52 周高点](https://candlewise.app/stocks/qqq)",
+      "# 2 看多逻辑",
+      "QQQ 连续三个交易日上涨，芯片和 AI 相关股票的回升为短线提供支撑。VIX 回落到 19.26，表示标普 500 期权反映的预期波动低于前一日。后续看反弹能否扩展到更多纳斯达克 100 成分股。[QQQ 行情](https://www.techi.com/quote/qqq/historical/) · [Reuters 市场报道](https://www.reuters.com/world/china/global-markets-wrapup-1-2026-12-01/) · [Cboe VIX](https://www.cboe.com/tradable-products/vix/)",
+      "Chart in Motion 的成分股模型预计 2027 年指数 EPS 较 2026 年增长 24.2%，其中 2026 年末未披露季度含估计。这个数据可用于理解市场对盈利增长的预期，同源连续预测修正仍未核实。[盈利模型与口径](https://chartinmotion.com/markets/nasdaq-100-pe/)",
+      "# 3 看空风险",
+      "**已观察到。** 10 年期美债收益率回到 5% 以上，10 月核心 PCE 同比 3.3%，QQQ 仍低于两条中长期均线。日内反弹与中期趋势偏弱可以同时出现。[美国财政部](https://home.treasury.gov/?trk=article-ssr-frontend-pulse_little-text-block) · [BEA](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026) · [QQQ 技术面](https://candlewise.app/stocks/qqq)",
+      "**需要跟踪。** 如果长债收益率维持高位，或大型科技股盈利预期下修，估值和盈利可能同时承压。主要持仓集中会放大个别公司财报、AI 资本开支回报和监管事件的影响。本期最新持仓权重未核实。[基金持仓入口](https://www.invesco.com/qqq-etf/en/about.html) · [指数估值口径](https://chartinmotion.com/markets/nasdaq-100-pe/)",
+      "**压力测试示例。** 假设指数盈利下降 10%，调整后 PE 从 26.3 倍降至 22 倍，其他条件固定，则盈利乘市盈率得到的理论价格较起点低约 24.7%。这是情景测算，未计分红、费率与汇率。",
+      "# 4 新闻 市场情绪与资金流",
+      "11 月 25 日公布 10 月 PCE。11 月 26 日感恩节休市，27 日提前收市。12 月 1 日公布 10 月 JOLTS，职位空缺为 770 万，BLS 表述为变动不大。Reuters 报道科技股延续回升，长债收益率同时走高。[BEA](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026) · [BLS JOLTS](https://www.bls.gov/news.release/archives/jolts_12012026.htm) · [市场复盘](https://www.reuters.com/world/china/global-markets-wrapup-1-2026-12-01/)",
+      "**接下来的事件（美国东部时间）。** 12 月 4 日 08:30 就业报告，12 月 8–9 日 FOMC，12 月 10 日 08:30 CPI，12 月 23 日 08:30 PCE。[BLS 发布日历](https://www.bls.gov/schedule/2026/12_sched_list.htm) · [Fed 会议日历](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) · [BEA 下次发布时间](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026)",
+      "**资金流。** 截至美东 **11 月 30 日**，按 Private Wealth Daily 的逐日创建与赎回记录，QQQ 最近 **1、5、20 个交易日**分别净流入约 **2.63 亿、48.63 亿、200.86 亿美元**。样本数分别为 1/1、5/5、20/20，5 日窗口起于 11 月 23 日，20 日窗口起于 11 月 2 日。累计值以网站显示的舍入日值加总。ETF.com 独立披露 11 月 27 日净流入 10.7765 亿美元，与上述逐日表的同日约 11 亿美元方向及量级相符。美东 **12 月 1 日**的净申赎暂未核实。成交量衡量市场交易活跃度，净申赎衡量基金份额创建和赎回。 [逐日净申赎表](https://www.privatewealthdaily.com/etf/QQQ?r=1m) · [ETF.com 11 月 27 日原表](https://www.etf.com/sections/daily-etf-flows/daily-etf-flows-trend-following-etf-makes-appearance)",
+      "# 5 技术面与关键投资指标",
+      "| 指标 | 最新可核实值 | 数据日 | 怎么看 | 来源 |\n|---|---|---|---|---|\n| 整体 PE TTM／Forward PE | 26.3 倍／18.4 倍 | 12-01 | NDX 调整后模型，Forward PE 使用未来 12 个月预估盈利 | [Chart in Motion](https://chartinmotion.com/markets/nasdaq-100-pe/) |\n| 盈利预期 | 2027 年 EPS 较 2026 年预估 +24.2% | 12-01 | 同源预期修正未核实 | [Chart in Motion](https://chartinmotion.com/markets/nasdaq-100-pe/) |\n| 10 年美债 | 5.06% | 12-01 | 长端利率上行会抬高估值所需的盈利门槛 | [美国财政部](https://home.treasury.gov/?trk=article-ssr-frontend-pulse_little-text-block) · [Reuters](https://www.reuters.com/world/china/global-markets-wrapup-1-2026-12-01/) |\n| QQQ MA50／MA200 | 703.04／684.32 美元 | 12-01 | QQQ 分别低 4.70%／2.09% | [Candlewise](https://candlewise.app/stocks/qqq) · [WallStreetNumbers](https://wallstreetnumbers.com/etfs/qqq/rsi) |\n| CPI／核心 PCE | CPI 环比 +0.4%；核心 PCE 环比 +0.3%、同比 +3.3% | 10 月 | 10 月 CPI 官方同比缺基期，预期差未核实 | [BLS · 11-10](https://www.bls.gov/news.release/archives/cpi_11102026.htm) · [BEA · 11-25](https://www.bea.gov/news/2026/personal-income-and-outlays-october-2026) |\n| QQQ RSI(14) | 约 49.6 | 12-01 | 短线动能接近中位 | [Candlewise](https://candlewise.app/stocks/qqq) |\n| VIX／VXN | VIX 19.26，较上期 −2.70；VXN 未核实 | 12-01 | 标普 500 预期波动回落 | [Cboe](https://www.cboe.com/tradable-products/vix/) |\n| Fed 利率 | 3.75%–4.00% | 10-28 | 下次会议为 12 月 8–9 日，本期未采用具体市场押注概率 | [Fed 决议](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm) · [Fed 日历](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |\n| 纳指 100 市场广度 | 48.5% 的成分股站上各自 MA50 | 12-01 | 约一半成分参与趋势修复 | [StockCurry](https://stockcurry.com/dashboard.php?index=Nasdaq100) |\n| 量比／距高点 | 约 0.81 倍／−12.17% | 12-01 | 成交量低于此前 20 场均值，价格仍距 52 周盘中高点有差距 | [行情](https://www.techi.com/quote/qqq/historical/) · [区间高点](https://candlewise.app/stocks/qqq) |",
+      "## StockCheck 历史估值分位",
+      "**页面基准日 11-27 · 查询日 12-02。** StockCheck 按周更新，当前仍显示 11 月 27 日一期。网站综合评级为**合理区间**，其 PE 计算口径未完全披露。[StockCheck 原始分位表](https://www.getstockcheck.com/en/index/NDX.GI/)",
+      "| StockCheck 指标 | 当前值 | 3 年 | 5 年 | 10 年 | 20 年 |\n|---|---|---|---|---|---|\n| PE | 24.70 倍 | 0.00% | 5.66% | 9.07% | 43.59% |\n| PB | 8.20 倍 | 4.38% | 31.87% | 56.10% | 76.80% |",
+      "分位越高，表示比窗口内更多历史观测值高。10 年 PE 分位偏低、20 年 PB 分位较高可以同时出现，盈利周期、回购、轻资产企业权重和样本期都会影响两者。Chart in Motion 的 26.3 倍 TTM PE 属于另一套模型，源站披露近五年约 20.7–38.0 倍，并用当前成分回算历史。同口径分位未核实。[估值历史与方法](https://chartinmotion.com/markets/nasdaq-100-pe/) · [StockCheck 方法说明](https://www.getstockcheck.com/en/index/NDX.GI/) 另一个可配对的整体 TTM 口径来自 Siblis Research。其 **2026 年 10 月**纳指 100 整体 TTM PE 为 **32.76 倍**，按该机构自 1995 年以来同口径历史序列处于 **第 69 百分位**。该口径用总市值除以归一化过去 12 个月总净利润，数据频率和成分加权方式与其他来源有别。 [Siblis Research 原始读数及方法](https://siblisresearch.com/data/nasdaq-100-pe-ratio/)",
+      "## 四组联合信号",
+      "- **估值与 EPS**。前瞻倍数下降的前提之一是高增长兑现。若预估盈利下修，前瞻估值会重新抬高。",
+      "- **利率与通胀**。长债收益率在 5% 以上，核心通胀仍需观察，两个因素都影响估值。",
+      "- **趋势与 RSI**。RSI 接近中位，价格仍低于 MA50 与 MA200，反弹后的中期位置弱于当日涨幅所反映的强度。",
+      "- **VIX 与广度**。波动率下行，站上 MA50 的成分股仍不足半数，观察上涨能否有更多成分股参与。",
+      "# 6 结论与投资策略",
+      "研究判断为**短线修复，中期尚待确认**。以已有定投计划为基线，额外批次只在三个条件共同改善时评估：长债收益率停止上冲，广度连续回到 50% 以上且 QQQ 收复 MA200，同源盈利预测未下修。若盈利预期连续两次下修，或长债再上冲同时广度转弱，暂停评估额外批次并复核。以上为规则示例，实际持有还涉及回撤、仓位与美元汇率风险。",
+      "# 数据核验",
+      "本期截至北京时间 14:08 的查询结果。QQQ 基金自身 PE TTM、同日官方 NAV／折溢价、最新持仓权重、调整后指数 TTM PE 同口径分位、盈利预期修正、截至 12 月 1 日的净申赎、VXN 及宏观数据预期差未核实。"
+    ]
+  }
+]
