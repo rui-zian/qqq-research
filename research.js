@@ -220,3 +220,9 @@ onlineStatus();
 showValuation();
 showBacktest();
 updateRules();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.ready.then(() => {
+    byId('cache-status').textContent = '离线缓存已就绪。关闭网络后，仍可查看此前缓存的报告和研究页。';
+  });
+}
