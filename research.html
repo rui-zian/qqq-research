@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101821"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./app-icon.png"><link rel="stylesheet" href="./research.css">
+<title>QQQ 估值、策略对照与提醒</title>
+</head>
+<body class="research-page">
+<header class="research-nav"><nav class="research-wrap" aria-label="研究导航">
+<a href="./">QQQ 研究工作台</a><a href="#valuation">估值历史</a><a href="#backtest">策略对照</a><a href="#alerts">自定义提醒</a><a href="#install">添加到主屏幕</a>
+</nav></header>
+<main class="research-wrap">
+<h1>估值、定投与提醒</h1>
+<p id="offline-status" aria-live="polite"></p>
+<section class="research-card" id="valuation">
+<div class="research-head"><h2>纳指 100 估值历史</h2>
+<div class="research-controls">
+<label>估值来源<select id="source"><option value="world">WorldPEratio · 历史 P/E</option><option value="siblis">Siblis Research · PE TTM</option><option value="archive">Chart in Motion · 报告存档</option></select></label>
+<label>时间窗口<select id="window"><option value="3">近 3 年</option><option value="5" selected>近 5 年</option><option value="10">近 10 年</option></select></label>
+</div></div>
+<p class="research-meta" id="valuation-status"></p>
+<svg id="valuation-chart" class="research-chart" role="img" aria-label="纳斯达克 100 历史估值走势图"></svg>
+<div class="research-controls"><label>查指定观测点<input id="valuation-point" type="range" min="0" max="0"></label></div>
+<p id="valuation-detail" aria-live="polite"></p>
+<h3>价格、隐含盈利与估值</h3>
+<p class="research-meta">各线的首个共同观测值设为 100。隐含盈利＝同日或前一可比交易日的 NDX 收盘 ÷ 估值倍数。它是按来源口径倒算的指标。</p>
+<div class="chart-legend"><span>NDX 价格</span><span style="--color:var(--amber)">隐含盈利</span><span style="--color:var(--blue)">估值倍数</span></div>
+<svg id="drivers-chart" class="research-chart" role="img" aria-label="指数价格、隐含盈利和估值对照"></svg>
+<p class="research-meta"><a id="valuation-source" href="https://worldperatio.com/index/nasdaq-100/">估值原始来源</a> · <a href="https://fred.stlouisfed.org/series/NASDAQ100">NDX 收盘来源</a>。第三方估值口径分开。分位按同一序列样本计算，覆盖不足时列出样本范围。</p>
+</section>
+<section class="research-card" id="backtest">
+<h2>固定定投与估值加权定投</h2>
+<p class="research-meta">两组每期收到同样的资金。估值策略以已归档的 StockCheck 五年 PE 分位为信号，低于门槛时动用预留现金，其他时候投入当期的 75%。缺少已发布信号时按固定定投处理。</p>
+<form id="backtest-form" class="research-controls">
+<label>开始<input name="start" type="date" value="2026-11-30" required></label>
+<label>结束<input name="end" type="date" required></label>
+<label>起始本金（USD）<input name="initial" type="number" min="0" max="100000000" step=".01" value="1000" required></label>
+<label>每期预算（USD）<input name="budget" type="number" min=".01" max="100000000" step=".01" value="200" required></label>
+<label>投入频率<select name="cadence"><option value="week">每周</option><option value="month">每月</option></select></label>
+<label>低分位门槛（%）<input name="threshold" type="number" min="0" max="100" step=".01" value="20" required></label>
+<button>运行对照</button>
+</form>
+<p id="replay-status" aria-live="polite"></p>
+<div class="research-scroll"><table class="research-table"><thead><tr><th>策略</th><th>期末资产</th><th>剩余现金</th><th>最大回撤</th></tr></thead><tbody id="replay-results"></tbody></table></div>
+<div class="chart-legend"><span>固定定投</span><span style="--color:var(--amber)">估值加权</span></div>
+<svg id="replay-chart" class="research-chart" role="img" aria-label="两种定投策略的资产曲线"></svg>
+<p class="research-meta">以存档中的 QQQ 收盘价重放。每周或每月首个有记录的交易日投入，使用交易日前已发出的信号，14 天后视为过期。最大回撤按扣除外部投入影响的净值计算。样本短时结果只用于核对策略规则。未计分红、税费、交易成本和汇率。</p>
+</section>
+<section class="research-card" id="alerts">
+<h2>自定义提醒</h2>
+<p class="research-meta">使用最近两次可比较的行情。指标从另一侧穿过门槛时才触发。周末、数据沿用和持续满足条件不会反复提示。</p>
+<form class="research-controls" id="alert-form">
+<label>指标<select name="metric"><option value="pe5">StockCheck 五年 PE 分位（%）</option><option value="ma200">QQQ 距 MA200（%）</option><option value="rsi">QQQ RSI(14)</option><option value="rates">10 年期美债（%）</option></select></label>
+<label>方向<select name="direction"><option value="below">跌破</option><option value="above">升破</option></select></label>
+<label>门槛<input name="threshold" type="number" min="-100" max="100" step=".01" value="20" required></label>
+<button>添加规则</button>
+</form>
+<div class="research-scroll"><table class="research-table"><thead><tr><th>规则</th><th>最近状态</th><th>操作</th></tr></thead><tbody id="alert-list"></tbody></table></div>
+<p id="alert-status" role="status"></p>
+<details><summary>配置关掉网站后也能收到邮件</summary>
+<p>本机先保存规则，然后复制规则 JSON，作为 GitHub 仓库 Secret <code>QQQ_ALERT_RULES</code> 的值。发信账号、应用专用密码和收件地址通过另三个 Secrets 保存。每天数据更新后检查，不在公开网站保存邮箱或密码。</p>
+<button type="button" id="copy-rules">复制规则 JSON</button>
+<textarea id="rule-export" rows="3" readonly aria-label="规则 JSON" hidden></textarea>
+<p><a href="https://github.com/rui-zian/qqq-research/settings/secrets/actions">GitHub Secrets</a> · <a href="https://github.com/rui-zian/qqq-research#邮件提醒">配置说明</a></p>
+</details>
+</section>
+<section class="research-card" id="install">
+<h2>添加到 iPhone 主屏幕</h2>
+<p>用 Safari 打开网站，点分享，再选「加入主画面」，并按系统提示打开为网页 App。首次联网打开后可缓存看板、估值与定投页面以及当时的报告数据。</p>
+<p class="research-meta" id="cache-status">浏览器离线时展示上次缓存的版本。报告数据日期仍会保留。</p>
+</section>
+</main>
+<footer class="research-wrap">估值和回放用于研究。行情与数据来源各自标注观测日。</footer>
+<script src="./reports.js"></script><script src="./research-data.js"></script><script src="./market-tools.js"></script><script src="./research.js"></script>
+</body></html>

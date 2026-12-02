@@ -17,6 +17,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from research_data import DATA, refresh_data
+
 ROOT = Path(__file__).resolve().parent
 ARCHIVE = ROOT / 'reports.json'
 BEIJING = ZoneInfo('Asia/Shanghai')
@@ -345,10 +347,15 @@ def report(now, archive):
 
 def build(archive, output):
     output.mkdir(parents=True,exist_ok=True)
-    for filename in ('index.html','simulator.html','leverage.html','report-2026-11-29.html','qqq-report-2026-11-29.pdf'):
+    for filename in ('index.html','simulator.html','leverage.html','report-2026-11-29.html','qqq-report-2026-11-29.pdf',
+                     'research.html','research.js','market-tools.js','research.css',
+                     'manifest.webmanifest','service-worker.js','app-icon.png','app-icon-512.png'):
         shutil.copyfile(ROOT/filename,output/filename)
     payload = json.dumps(archive,ensure_ascii=False,allow_nan=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     (output/'reports.js').write_text('window.QQQ_REPORTS = '+payload+';\n',encoding='utf-8')
+    research = json.loads(DATA.read_text())
+    research_payload = json.dumps(research,ensure_ascii=False,allow_nan=False).replace('<',chr(92)+'u003c')
+    (output/'research-data.js').write_text('window.QQQ_RESEARCH_DATA = '+research_payload+';\n',encoding='utf-8')
     (output/'.nojekyll').touch()
 
 
@@ -373,6 +380,7 @@ def main():
                 temporary.write_text(json.dumps(updates,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
                 temporary.replace(ARCHIVE)
                 archive = updates
+        refresh_data(now.astimezone(EASTERN).date(), get, attempt)
     if args.build:
         build(archive,args.build.resolve())
 

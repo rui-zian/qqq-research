@@ -73,12 +73,15 @@ footer{color:var(--muted);padding-top:22px;font-size:.88rem}
 @media(max-width:670px){.wrap{width:calc(100% - 26px)}.topbar{align-items:flex-start;justify-content:center;flex-direction:column;gap:8px;padding:9px 0}.brand strong{height:27px;width:27px;font-size:15px}nav{gap:14px}.topbar nav a{font-size:.88rem}html{scroll-padding-top:100px}main{padding-top:24px}.hero,.content{grid-template-columns:1fr}.content aside{grid-row:1}aside{display:grid;grid-template-columns:1fr 1fr;gap:13px}aside section+section{margin:0;padding:0;border:0}article{padding:15px}.market{padding:13px}.summary{padding:14px}.key{padding:10px}.periods{white-space:normal}.keys{margin-bottom:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./app-icon.png">
+<link rel="stylesheet" href="./research.css">
 </head>
 <body>
 <header><div class="wrap topbar">
 <a class="brand" href="./index.html"><strong>Q</strong><span>QQQ 研究工作台</span></a>
 <nav aria-label="主导航">
-<a href="./index.html" aria-current="page">研究报告</a><a href="#archive">历史归档</a><a href="./simulator.html">定投模拟</a><a href="./leverage.html">杠杆研究</a>
+<a href="./index.html" aria-current="page">研究报告</a><a href="#archive">历史归档</a><a href="./simulator.html">定投模拟</a><a href="./leverage.html">杠杆研究</a><a href="./research.html">估值与策略</a><a href="./research.html#alerts">提醒</a>
 </nav>
 </div></header>
 <main class="wrap">
@@ -97,6 +100,7 @@ footer{color:var(--muted);padding-top:22px;font-size:.88rem}
 </section>
 </div>
 <section class="keys" id="metrics" aria-label="关键指标"></section>
+<section class="change-section" aria-labelledby="daily-title"><div class="change-head"><h2 id="daily-title">今天有什么变化</h2><a href="./research.html#valuation">估值历史与策略对照</a></div><div class="change-grid" id="daily-changes"></div></section>
 <div class="content">
 <article class="panel" id="report" aria-label="报告正文"></article>
 <aside class="panel">
@@ -204,5 +208,7 @@ if(chosen){
   pick('report').textContent='暂无已发布报告。';
 }
 </script>
+<script src="./research-data.js"></script>
+<script src="./market-tools.js"></script>
 </body>
 </html>
