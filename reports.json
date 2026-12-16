@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-16",
-    "updated": "2026-12-16T02:49:33+08:00",
+    "updated": "2026-12-16T19:17:26+08:00",
     "marketDate": "2026-12-14",
     "price": 631.7999877929688,
     "change": -1.369096184800167,
@@ -10,8 +10,8 @@
     "ma50": 686.3411987304687,
     "ma200": 686.2339501953124,
     "rsi": 40.66471512497309,
-    "volume": 38231400,
-    "volumeRatio": 0.685485909773061,
+    "volume": 38952900,
+    "volumeRatio": 0.6984223464167953,
     "drawdown": -16.83121263086954,
     "marketSource": "https://finance.yahoo.com/quote/QQQ/history/",
     "series": [
@@ -136,14 +136,14 @@
         631.7999877929688
       ]
     ],
-    "valuationDate": "2026-12-14",
-    "trailingPE": 24.3,
-    "forwardPE": 17.1,
-    "flowDate": "2026-12-11",
+    "valuationDate": "2026-12-15",
+    "trailingPE": 24.1,
+    "forwardPE": 17.0,
+    "flowDate": "2026-12-14",
     "flow": [
-      1.28,
-      16.28,
-      41.18
+      -9.9,
+      31.37,
+      -19.72
     ],
     "stockcheck": {
       "date": "2026-12-11",
@@ -162,8 +162,8 @@
         74.56
       ]
     },
-    "rates": 4.88,
-    "rateDate": "2026-12-11",
+    "rates": 4.86,
+    "rateDate": "2026-12-14",
     "vix": 24.61,
     "vixDate": "2026-12-14",
     "vxn": 31.72,
@@ -180,7 +180,7 @@
     "summary": "QQQ 收于 631.80 美元，单日 -1.37%，收盘低于两条均线。",
     "sections": [
       "# 30 秒摘要",
-      "QQQ 收于 631.80 美元，单日 -1.37%，收盘低于两条均线。 最近已完成交易日。",
+      "QQQ 收于 631.80 美元，单日 -1.37%，收盘低于两条均线。 对应最近已完成交易日，本期沿用同一场行情。",
       "# 1 资产概览",
       "美股原生 Invesco QQQ 跟踪 Nasdaq-100。近 7 天 -1.92%，近 30 天 -7.07%。同日基金 PE TTM、官方 NAV 及折溢价未核实。 [QQQ 行情](https://finance.yahoo.com/quote/QQQ/history/) · [基金资料](https://www.invesco.com/qqq-etf/en/about.html)",
       "# 2 看多逻辑",
@@ -188,10 +188,10 @@
       "# 3 看空风险",
       "QQQ 收盘较 50 日均线 -7.95%，较 200 日均线 -7.93%。 长债利率上冲、盈利下修或大型持仓集中可加重回撤。若盈利下降 10% 且估值倍数下降 10%，两者相乘的情景跌幅为 19%。该例忽略汇率、费率和分红。",
       "# 4 新闻 市场情绪与资金流",
-      "QQQ 净申赎（近 1／5／20 个交易日）为 1.28 亿美元／16.28 亿美元／41.18 亿美元，截止 2026-12-11。本次已查询。根据同一来源的逐日公布值加总，受原表舍入影响。 [逐日基金净流量](https://www.privatewealthdaily.com/etf/QQQ?r=1m)",
+      "QQQ 净申赎（近 1／5／20 个交易日）为 -9.90 亿美元／31.37 亿美元／-19.72 亿美元，截止 2026-12-14。本次已查询。根据同一来源的逐日公布值加总，受原表舍入影响。 [逐日基金净流量](https://www.privatewealthdaily.com/etf/QQQ?r=1m)",
       "宏观和事件日期请查原始发布表。通胀刊期与行情日分开。 [BLS 经济日历](https://www.bls.gov/schedule/) · [BEA 经济日历](https://www.bea.gov/news/schedule) · [Fed 会议日历](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm)",
       "# 5 技术面与关键投资指标",
-      "| 指标 | 最新可核实值 | 数据日 | 来源 |\n|---|---|---|---|\n| 纳指 100 调整后 PE TTM／Forward PE | 24.3 倍／17.1 倍 | 2026-12-14 | [Chart in Motion](https://chartinmotion.com/markets/nasdaq-100-pe/) |\n| 同源未来 12 个月 EPS 修正 | 未核实 | 未核实 | [估值模型](https://chartinmotion.com/markets/nasdaq-100-pe/) |\n| 美国 10 年国债收益率 | 4.88% · 2026-12-11 · [FRED](https://fred.stlouisfed.org/series/DGS10) | 2026-12-11 | 美国联储数据服务 |\n| QQQ MA50／MA200 | 686.34 美元／686.23 美元 | 2026-12-14 | [QQQ 行情](https://finance.yahoo.com/quote/QQQ/history/) |\n| 美国 CPI／核心 PCE 同比 | 3.73% · 2026-11-01 · [FRED](https://fred.stlouisfed.org/series/CPIAUCSL)／3.26% · 2026-10-01 · [FRED](https://fred.stlouisfed.org/series/PCEPILFE) | 2026-11-01 | 季调指数及同月同比 |\n| QQQ RSI(14) | 40.7 | 2026-12-14 | [QQQ 行情](https://finance.yahoo.com/quote/QQQ/history/) |\n| VIX／VXN | 24.61 · 2026-12-14 · [FRED](https://fred.stlouisfed.org/series/VIXCLS)／31.72 · 2026-12-14 · [FRED](https://fred.stlouisfed.org/series/VXNCLS) | 2026-12-14 | Cboe 指标 |\n| Fed 利率目标区间 | 4.00% · 2026-12-15 · [FRED](https://fred.stlouisfed.org/series/DFEDTARL)–4.25% · 2026-12-15 · [FRED](https://fred.stlouisfed.org/series/DFEDTARU) | 2026-12-15 | [FOMC](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |\n| 纳指 100 成分股 MA50 广度 | 未核实 | 未核实 | [广度参考](https://stockcurry.com/dashboard.php?index=Nasdaq100) |\n| QQQ 20 日量比／距 252 场收盘高点 | 0.69 倍／-16.83% | 2026-12-14 | [QQQ 行情](https://finance.yahoo.com/quote/QQQ/history/) |",
+      "| 指标 | 最新可核实值 | 数据日 | 来源 |\n|---|---|---|---|\n| 纳指 100 调整后 PE TTM／Forward PE | 24.1 倍／17.0 倍 | 2026-12-15 | [Chart in Motion](https://chartinmotion.com/markets/nasdaq-100-pe/) |\n| 同源未来 12 个月 EPS 修正 | 未核实 | 未核实 | [估值模型](https://chartinmotion.com/markets/nasdaq-100-pe/) |\n| 美国 10 年国债收益率 | 4.86% · 2026-12-14 · [FRED](https://fred.stlouisfed.org/series/DGS10) | 2026-12-14 | 美国联储数据服务 |\n| QQQ MA50／MA200 | 686.34 美元／686.23 美元 | 2026-12-14 | [QQQ 行情](https://finance.yahoo.com/quote/QQQ/history/) |\n| 美国 CPI／核心 PCE 同比 | 3.73% · 2026-11-01 · [FRED](https://fred.stlouisfed.org/series/CPIAUCSL)／3.26% · 2026-10-01 · [FRED](https://fred.stlouisfed.org/series/PCEPILFE) | 2026-11-01 | 季调指数及同月同比 |\n| QQQ RSI(14) | 40.7 | 2026-12-14 | [QQQ 行情](https://finance.yahoo.com/quote/QQQ/history/) |\n| VIX／VXN | 24.61 · 2026-12-14 · [FRED](https://fred.stlouisfed.org/series/VIXCLS)／31.72 · 2026-12-14 · [FRED](https://fred.stlouisfed.org/series/VXNCLS) | 2026-12-14 | Cboe 指标 |\n| Fed 利率目标区间 | 4.00% · 2026-12-15 · [FRED](https://fred.stlouisfed.org/series/DFEDTARL)–4.25% · 2026-12-15 · [FRED](https://fred.stlouisfed.org/series/DFEDTARU) | 2026-12-15 | [FOMC](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |\n| 纳指 100 成分股 MA50 广度 | 未核实 | 未核实 | [广度参考](https://stockcurry.com/dashboard.php?index=Nasdaq100) |\n| QQQ 20 日量比／距 252 场收盘高点 | 0.70 倍／-16.83% | 2026-12-14 | [QQQ 行情](https://finance.yahoo.com/quote/QQQ/history/) |",
       "## 整体 PE TTM 与历史分位",
       "本次已查询。Chart in Motion 按自由流通权重与过去四季调整后盈利计算。该序列同口径分位未核实。 [Chart in Motion](https://chartinmotion.com/markets/nasdaq-100-pe/) · [Siblis 同源长期分位](https://siblisresearch.com/data/nasdaq-100-pe-ratio/)",
       "## StockCheck 历史估值分位",
@@ -200,7 +200,7 @@
       "# 6 结论与策略观察",
       "QQQ 收盘较 50 日均线 -7.95%，较 200 日均线 -7.93%。 观察长债利率、均线位置和下一次宏观发布。资金流数字依据基金创建与赎回记录。定投与加仓情景须考虑回撤能力、美元汇率及资金期限。",
       "# 数据核验",
-      "更新时间 2026-12-16 02:49（北京时间）。行情序列使用来源公布的收盘数据，技术指标基于同一序列计算。可核实的低频数据保留原日期。市场广度、当日同源 EPS 修正、基金 NAV 和基金自身 PE 如缺数据标记为未核实。"
+      "更新时间 2026-12-16 19:17（北京时间）。行情序列使用来源公布的收盘数据，技术指标基于同一序列计算。可核实的低频数据保留原日期。市场广度、当日同源 EPS 修正、基金 NAV 和基金自身 PE 如缺数据标记为未核实。"
     ]
   },
   {
